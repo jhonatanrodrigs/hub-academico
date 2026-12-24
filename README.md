@@ -2,7 +2,7 @@
 
 [![CI-CD](https://github.com/jhonatanrodrigs/hub-academico/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/jhonatanrodrigs/hub-academico/actions/workflows/ci-cd.yml)
 
-Sistema web para organizar a vida acadêmica: o que estudar na semana, provas e trabalhos e controle de faltas.
+Sistema web para organizar a vida acadêmica: o que estudar na semana, provas, trabalhos e controle de faltas.
 
 ![Tela do Hub Acadêmico](docs/tela.png)
 
