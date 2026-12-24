@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/HubAcademico.Api/HubAcademico.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HubAcademico.Tests/HubAcademico.Tests.csproj" />
+  </Folder>
 </Solution>
