@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f5f7; color: #1f2430; }
+header { background: #2b3a67; color: #fff; padding: 1rem; text-align: center; }
+header h1 { margin: 0; font-size: 1.4rem; }
+main {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+section { background: #fff; border-radius: 10px; padding: 1rem; box-shadow: 0 1px 3px #0002; }
+h2 { margin-top: 0; font-size: 1.1rem; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #eee; }
+li span { flex: 1; }
+li.feita span { text-decoration: line-through; color: #888; }
+li.urgente span { color: #b3261e; font-weight: 600; }
+form { display: flex; flex-wrap: wrap; gap: .5rem; }
+input, select, button { font: inherit; padding: .45rem .6rem; border: 1px solid #ccd; border-radius: 6px; }
+input, select { flex: 1; min-width: 8rem; }
+button { background: #2b3a67; color: #fff; cursor: pointer; }
+li button { background: none; color: #b3261e; border: 0; }
+#aviso { max-width: 60rem; margin: 1rem auto 0; padding: .8rem; background: #fde8e8; color: #8a1c1c; border-radius: 8px; }
