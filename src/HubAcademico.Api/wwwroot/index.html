@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hub Acadêmico</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Hub Acadêmico</h1></header>
+  <p id="aviso" role="alert" hidden></p>
+
+  <main>
+    <section>
+      <h2>Estudar nesta semana</h2>
+      <ul id="tarefas"></ul>
+      <form id="form-tarefa">
+        <select name="disciplinaId" required></select>
+        <input name="descricao" placeholder="O que estudar" maxlength="200" required>
+        <button>Adicionar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Provas e trabalhos</h2>
+      <ul id="avaliacoes"></ul>
+      <form id="form-avaliacao">
+        <select name="disciplinaId" required></select>
+        <select name="tipo"><option>Prova</option><option>Trabalho</option></select>
+        <input name="titulo" placeholder="Título" maxlength="150" required>
+        <input name="data" type="date" required>
+        <button>Adicionar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Faltas</h2>
+      <ul id="resumo-faltas"></ul>
+      <form id="form-falta">
+        <select name="disciplinaId" required></select>
+        <input name="data" type="date" required>
+        <input name="quantidade" type="number" min="1" max="20" value="2" required>
+        <button>Lançar</button>
+      </form>
+      <details>
+        <summary>Faltas lançadas</summary>
+        <ul id="faltas"></ul>
+      </details>
+    </section>
+
+    <section>
+      <h2>Disciplinas</h2>
+      <ul id="disciplinas"></ul>
+      <form id="form-disciplina">
+        <input name="nome" placeholder="Nome" maxlength="100" required>
+        <input name="cargaHoraria" type="number" min="1" max="1000" placeholder="Total de aulas" required>
+        <button>Cadastrar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
