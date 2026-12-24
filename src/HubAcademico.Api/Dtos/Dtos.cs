@@ -1,0 +1,36 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace HubAcademico.Api.Dtos;
+
+// O que a API recebe
+public record DisciplinaEntrada(
+    [Required, StringLength(100)] string Nome,
+    [Range(1, 1000)] int CargaHoraria);
+
+public record TarefaEntrada(
+    int DisciplinaId,
+    [Required, StringLength(200)] string Descricao,
+    DateOnly? Semana);
+
+public record AvaliacaoEntrada(
+    int DisciplinaId,
+    [Required, RegularExpression("^(Prova|Trabalho)$")] string Tipo,
+    [Required, StringLength(150)] string Titulo,
+    [Required] DateOnly? Data);
+
+public record FaltaEntrada(
+    int DisciplinaId,
+    [Required] DateOnly? Data,
+    [Range(1, 20)] int Quantidade);
+
+// O que a API devolve
+public record DisciplinaSaida(int Id, string Nome, int CargaHoraria);
+public record TarefaSaida(int Id, string Disciplina, string Descricao, bool Concluida);
+public record AvaliacaoSaida(int Id, string Disciplina, string Tipo, string Titulo, DateOnly Data, int DiasRestantes);
+public record FaltaSaida(int Id, string Disciplina, DateOnly Data, int Quantidade);
+public record ResumoFaltas(string Disciplina, int Faltas, int Limite, int Restantes);
+public record Painel(
+    DateOnly Hoje,
+    List<TarefaSaida> Tarefas,
+    List<AvaliacaoSaida> Avaliacoes,
+    List<ResumoFaltas> Faltas);
