@@ -25,5 +25,19 @@ services:
       db:
         condition: service_healthy
 
+  api:
+    build: .
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Server=db;Database=HubAcademico;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Telegram__Token: ${TELEGRAM_TOKEN:-}
+      Telegram__ChatId: ${TELEGRAM_CHAT_ID:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   dados-sql:
