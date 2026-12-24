@@ -1,0 +1,38 @@
+namespace HubAcademico.Api.Models;
+
+public class Disciplina
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+    public int CargaHoraria { get; set; }
+    public List<Falta> Faltas { get; set; } = [];
+}
+
+public class TarefaEstudo
+{
+    public int Id { get; set; }
+    public int DisciplinaId { get; set; }
+    public Disciplina? Disciplina { get; set; }
+    public string Descricao { get; set; } = "";
+    public DateOnly Semana { get; set; }
+    public bool Concluida { get; set; }
+}
+
+public class Avaliacao
+{
+    public int Id { get; set; }
+    public int DisciplinaId { get; set; }
+    public Disciplina? Disciplina { get; set; }
+    public string Tipo { get; set; } = "Prova";
+    public string Titulo { get; set; } = "";
+    public DateOnly Data { get; set; }
+}
+
+public class Falta
+{
+    public int Id { get; set; }
+    public int DisciplinaId { get; set; }
+    public Disciplina? Disciplina { get; set; }
+    public DateOnly Data { get; set; }
+    public int Quantidade { get; set; }
+}
