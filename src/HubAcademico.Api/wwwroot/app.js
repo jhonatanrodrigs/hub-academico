@@ -1,5 +1,8 @@
 ﻿const $ = (seletor) => document.querySelector(seletor);
 
+// Curso escolhido nas abas (o navegador lembra o último)
+let cursoAtual = Number(localStorage.getItem('curso'));
+
 // Uma única função para falar com a API
 async function api(caminho, metodo = 'GET', corpo) {
   const resposta = await fetch(`/api/${caminho}`, {
@@ -50,9 +53,47 @@ function preencher(seletor, itens, vazio) {
 
 const dataBr = (iso) => iso.split('-').reverse().join('/');
 
+function escolherCurso(id) {
+  cursoAtual = id;
+  localStorage.setItem('curso', id);
+  document.querySelectorAll('form').forEach((form) => form.reset());
+  executar(async () => {});
+}
+
+// Uma aba por curso, mais o botão para adicionar
+function desenharAbas(cursos) {
+  const botoes = cursos.map((c) => {
+    const botao = document.createElement('button');
+    botao.textContent = c.nome;
+    botao.className = c.id === cursoAtual ? 'ativa' : '';
+    botao.onclick = () => escolherCurso(c.id);
+    return botao;
+  });
+  const novo = document.createElement('button');
+  novo.textContent = '+ Curso';
+  novo.onclick = () => {
+    const nome = prompt('Nome do novo curso:')?.trim();
+    if (nome) executar(async () => {
+      const criado = await api('cursos', 'POST', { nome });
+      cursoAtual = criado.id;
+      localStorage.setItem('curso', criado.id);
+    });
+  };
+  $('#abas').replaceChildren(...botoes, novo);
+
+  const atual = cursos.find((c) => c.id === cursoAtual);
+  $('#curso-info').textContent =
+    [atual.nome, atual.instituicao, atual.periodo].filter(Boolean).join(' · ');
+}
+
 async function carregar() {
+  const cursos = await api('cursos');
+  if (!cursos.some((c) => c.id === cursoAtual)) cursoAtual = cursos[0].id;
+  desenharAbas(cursos);
+
+  const filtro = `?cursoId=${cursoAtual}`;
   const [painel, disciplinas, faltas] = await Promise.all(
-    [api('painel'), api('disciplinas'), api('faltas')]);
+    [api(`painel${filtro}`), api(`disciplinas${filtro}`), api(`faltas${filtro}`)]);
 
   preencher('#tarefas', painel.tarefas.map((t) => {
     const li = item(`${t.disciplina}: ${t.descricao}`, `tarefas/${t.id}`, t.concluida ? 'feita' : '');
@@ -73,7 +114,7 @@ async function carregar() {
       `avaliacoes/${a.id}`, d <= 3 ? 'urgente' : '');
   }), 'Nenhuma prova ou trabalho marcado.');
 
-    // uma cor para cada disciplina (sem vermelho, amarelo e verde)
+  // uma cor para cada disciplina (sem vermelho, amarelo e verde)
   const cores = ['#1d4ed8', '#7e22ce', '#c026a3', '#8b4513', '#0891b2', '#475569', '#172554', '#ea580c', '#ec4899', '#818cf8'];
   const corDe = (nome) => cores[disciplinas.findIndex((d) => d.nome === nome) % cores.length];
   const colorido = (li, nome) => {
@@ -114,6 +155,7 @@ function aoEnviar(formulario, rota) {
     const dados = Object.fromEntries(new FormData(form));
     for (const campo of ['disciplinaId', 'cargaHoraria', 'quantidade'])
       if (campo in dados) dados[campo] = Number(dados[campo]);
+    if (rota === 'disciplinas') dados.cursoId = cursoAtual;
     executar(async () => {
       await api(rota, 'POST', dados);
       form.reset();

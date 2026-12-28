@@ -25,3 +25,8 @@ button { background: #23823a; border-color: #23823a; color: #fff; cursor: pointe
 button:hover { background: #1c6b2f; }
 li button, li button:hover { background: none; color: #cd191e; border: 0; }
 #aviso { max-width: 60rem; margin: 1rem auto 0; padding: .8rem; background: #fdeaea; color: #8a1216; border-radius: 8px; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 60rem; margin: 1rem auto 0; padding: 0 1rem; }
+nav button { background: #fff; color: #1f7a31; border: 2px solid #23823a; border-radius: 999px; }
+nav button:hover { background: #e3f3e6; }
+nav button.ativa { background: #23823a; color: #fff; }
+#curso-info { text-align: center; margin: .8rem 1rem 0; color: #1f7a31; font-weight: 600; }

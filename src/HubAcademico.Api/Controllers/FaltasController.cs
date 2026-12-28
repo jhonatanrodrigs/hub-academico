@@ -10,9 +10,11 @@ namespace HubAcademico.Api.Controllers;
 [Route("api/faltas")]
 public class FaltasController(AppDbContext db) : ControllerBase
 {
-    [HttpGet]
-    public async Task<List<FaltaSaida>> Listar() =>
-        await db.Faltas.OrderByDescending(f => f.Data)
+        [HttpGet]
+    public async Task<List<FaltaSaida>> Listar(int? cursoId) =>
+        await db.Faltas
+            .Where(f => cursoId == null || f.Disciplina!.CursoId == cursoId)
+            .OrderByDescending(f => f.Data)
             .Select(f => new FaltaSaida(f.Id, f.Disciplina!.Nome, f.Data, f.Quantidade))
             .ToListAsync();
 
