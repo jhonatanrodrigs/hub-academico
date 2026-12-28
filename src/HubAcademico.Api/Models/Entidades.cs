@@ -25,6 +25,7 @@ public class TarefaEstudo
     public string Descricao { get; set; } = "";
     public DateOnly Semana { get; set; }
     public bool Concluida { get; set; }
+    public int Dia { get; set; } = 1;
 }
 
 public class Avaliacao

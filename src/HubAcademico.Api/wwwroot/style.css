@@ -39,3 +39,14 @@ dialog form { flex-direction: column; }
 dialog input { flex: none; }
 button.secundario, button.secundario:hover { background: #fff; color: #23823a; }
 #erro-curso { color: #cd191e; margin: 0 0 .5rem; }
+
+/* Estudos Semanais */
+.semana { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+progress { appearance: none; width: 100%; height: .7rem; border: 0; border-radius: 99px; overflow: hidden; }
+progress::-webkit-progress-bar { background: #e3f3e6; }
+progress::-webkit-progress-value { background: #2f9e41; }
+progress::-moz-progress-bar { background: #2f9e41; }
+#progresso-texto { margin: .8rem 0 .2rem; font-size: .9rem; color: #555; }
+li.dia { font-weight: 700; color: #1f7a31; margin-top: .6rem; }
+li input[type=checkbox] { flex: none; min-width: auto; accent-color: #2f9e41; }
+#trazer-pendentes { width: 100%; margin: .5rem 0; }

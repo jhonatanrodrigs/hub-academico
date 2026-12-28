@@ -125,6 +125,8 @@ async function carregar() {
     return li;
   };
 
+  await desenharEstudos(painel.hoje, colorido); 
+
   const grupos = disciplinas.flatMap((d) => {
     const dela = faltas.filter((f) => f.disciplina === d.nome);
     if (!dela.length) return [];

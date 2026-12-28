@@ -15,7 +15,7 @@ public class PainelService(AppDbContext db, Relogio relogio)
         var tarefas = await db.Tarefas
             .Where(t => t.Semana == semana && (cursoId == null || t.Disciplina!.CursoId == cursoId))
             .OrderBy(t => t.Concluida).ThenBy(t => t.Id)
-            .Select(t => new TarefaSaida(t.Id, t.Disciplina!.Nome, t.Descricao, t.Concluida))
+            .Select(t => new TarefaSaida(t.Id, t.Disciplina!.Nome, t.Descricao, t.Concluida, t.Dia))
             .ToListAsync(ct);
 
         var avaliacoes = await db.Avaliacoes
