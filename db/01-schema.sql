@@ -85,3 +85,58 @@ IF COL_LENGTH('dbo.TarefaEstudo', 'Dia') IS NULL
         CONSTRAINT DF_Tarefa_Dia DEFAULT 1
         CONSTRAINT CK_Tarefa_Dia CHECK (Dia BETWEEN 1 AND 7);
 GO
+
+-- Semestre em que a disciplina foi concluída (NULL = ainda cursando)
+IF COL_LENGTH('dbo.Disciplina', 'ConcluidaEm') IS NULL
+    ALTER TABLE dbo.Disciplina ADD ConcluidaEm NVARCHAR(10) NULL;
+GO
+-- Cursos complementares (certificados)
+IF OBJECT_ID('dbo.Certificado') IS NULL
+CREATE TABLE dbo.Certificado (
+    Id           INT IDENTITY(1,1) PRIMARY KEY,
+    Nome         NVARCHAR(150) NOT NULL,
+    CargaHoraria INT NOT NULL CHECK (CargaHoraria > 0)
+);
+GO
+
+-- Semestre em que a disciplina é cursada
+IF COL_LENGTH('dbo.Disciplina', 'Semestre') IS NULL
+    ALTER TABLE dbo.Disciplina ADD Semestre NVARCHAR(10) NULL;
+GO
+UPDATE dbo.Disciplina SET Semestre = ConcluidaEm
+WHERE Semestre IS NULL AND ConcluidaEm IS NOT NULL;
+GO
+
+-- Usuários: cada um tem os seus cursos, disciplinas e certificados
+IF OBJECT_ID('dbo.Usuario') IS NULL
+CREATE TABLE dbo.Usuario (
+    Id    INT IDENTITY(1,1) PRIMARY KEY,
+    Nome  NVARCHAR(100) NOT NULL
+);
+GO
+-- O primeiro usuário é o dono do app: tudo o que já existe fica com ele
+IF NOT EXISTS (SELECT 1 FROM dbo.Usuario)
+    INSERT INTO dbo.Usuario (Nome)
+    VALUES (COALESCE((SELECT Nome FROM dbo.Perfil WHERE Id = 1), N'Eu'));
+GO
+IF COL_LENGTH('dbo.Curso', 'UsuarioId') IS NULL
+    ALTER TABLE dbo.Curso ADD UsuarioId INT NOT NULL
+        CONSTRAINT DF_Curso_Usuario DEFAULT 1
+        CONSTRAINT FK_Curso_Usuario REFERENCES dbo.Usuario(Id);
+GO
+IF COL_LENGTH('dbo.Certificado', 'UsuarioId') IS NULL
+    ALTER TABLE dbo.Certificado ADD UsuarioId INT NOT NULL
+        CONSTRAINT DF_Certificado_Usuario DEFAULT 1
+        CONSTRAINT FK_Certificado_Usuario REFERENCES dbo.Usuario(Id);
+GO
+-- O nome do curso passa a ser único para cada usuário
+IF INDEXPROPERTY(OBJECT_ID('dbo.Curso'), 'UQ_Curso_UsuarioNome', 'IndexID') IS NULL
+BEGIN
+    DECLARE @antigaDoCurso sysname = (SELECT name FROM sys.key_constraints
+        WHERE parent_object_id = OBJECT_ID('dbo.Curso') AND type = 'UQ');
+    IF @antigaDoCurso IS NOT NULL
+        EXEC('ALTER TABLE dbo.Curso DROP CONSTRAINT ' + @antigaDoCurso);
+    ALTER TABLE dbo.Curso
+        ADD CONSTRAINT UQ_Curso_UsuarioNome UNIQUE (UsuarioId, Nome);
+END
+GO

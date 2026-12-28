@@ -25,7 +25,7 @@ public class PainelService(AppDbContext db, Relogio relogio)
             .ToListAsync(ct);
 
         var faltas = await db.Disciplinas
-            .Where(d => cursoId == null || d.CursoId == cursoId)
+            .Where(d => d.ConcluidaEm == null && (cursoId == null || d.CursoId == cursoId))
             .OrderBy(d => d.Nome)
             .Select(d => new { d.Nome, d.CargaHoraria, Total = d.Faltas.Sum(f => f.Quantidade) })
             .ToListAsync(ct);

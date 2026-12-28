@@ -15,7 +15,7 @@ public class DisciplinasController(AppDbContext db) : ControllerBase
         await db.Disciplinas
             .Where(d => cursoId == null || d.CursoId == cursoId)
             .OrderBy(d => d.Nome)
-            .Select(d => new DisciplinaSaida(d.Id, d.Nome, d.CargaHoraria, d.CursoId))
+            .Select(d => new DisciplinaSaida(d.Id, d.Nome, d.CargaHoraria, d.CursoId, d.ConcluidaEm, d.Semestre))
             .ToListAsync();
 
     [HttpPost]
@@ -31,12 +31,40 @@ public class DisciplinasController(AppDbContext db) : ControllerBase
         {
             CursoId = entrada.CursoId,
             Nome = entrada.Nome,
-            CargaHoraria = entrada.CargaHoraria
+            CargaHoraria = entrada.CargaHoraria,
+            ConcluidaEm = Limpar(entrada.ConcluidaEm),
+            Semestre = Limpar(entrada.Semestre)
         };
         db.Disciplinas.Add(nova);
         await db.SaveChangesAsync();
         return Created($"/api/disciplinas/{nova.Id}",
-            new DisciplinaSaida(nova.Id, nova.Nome, nova.CargaHoraria, nova.CursoId));
+        new DisciplinaSaida(nova.Id, nova.Nome, nova.CargaHoraria, nova.CursoId, nova.ConcluidaEm, nova.Semestre));
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Atualizar(int id, DisciplinaEntrada entrada)
+    {
+        var disciplina = await db.Disciplinas.FindAsync(id);
+        if (disciplina is null) return NotFound();
+
+        if (await db.Disciplinas.AnyAsync(d => d.Id != id && d.CursoId == disciplina.CursoId && d.Nome == entrada.Nome))
+            return Conflict(new { title = "Já existe uma disciplina com esse nome nesse curso." });
+
+        disciplina.Nome = entrada.Nome;
+        disciplina.CargaHoraria = entrada.CargaHoraria;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // Com semestre = concluir; vazio = voltar para "cursando"
+    [HttpPut("{id:int}/conclusao")]
+    public async Task<IActionResult> Concluir(int id, ConclusaoEntrada entrada)
+    {
+        var disciplina = await db.Disciplinas.FindAsync(id);
+        if (disciplina is null) return NotFound();
+        disciplina.ConcluidaEm = Limpar(entrada.Semestre);
+        await db.SaveChangesAsync();
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]
@@ -48,4 +76,7 @@ public class DisciplinasController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
         return NoContent();
     }
+
+    private static string? Limpar(string? texto) =>
+        string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
 }
