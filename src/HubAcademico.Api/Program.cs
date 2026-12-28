@@ -24,7 +24,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseDefaultFiles();     // abre o index.html
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // o navegador confere se há versão nova antes de usar a guardada
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+});
 app.MapControllers();
 
 app.Run();

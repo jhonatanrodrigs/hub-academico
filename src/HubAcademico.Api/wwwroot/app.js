@@ -73,16 +73,31 @@ async function carregar() {
       `avaliacoes/${a.id}`, d <= 3 ? 'urgente' : '');
   }), 'Nenhuma prova ou trabalho marcado.');
 
-  preencher('#resumo-faltas', painel.faltas.map((f) => item(
-    `${f.disciplina}: ${f.faltas} de ${f.limite}. ` +
-      (f.restantes < 0 ? 'Limite ultrapassado!' : `Restam ${f.restantes}.`),
-    null, f.restantes <= 3 ? 'urgente' : '')), 'Cadastre uma disciplina.');
+    // uma cor para cada disciplina (sem vermelho, amarelo e verde)
+  const cores = ['#1d4ed8', '#7e22ce', '#c026a3', '#8b4513', '#0891b2', '#475569', '#172554', '#ea580c', '#ec4899', '#818cf8'];
+  const corDe = (nome) => cores[disciplinas.findIndex((d) => d.nome === nome) % cores.length];
+  const colorido = (li, nome) => {
+    li.style.borderLeft = `6px solid ${corDe(nome)}`;
+    li.style.paddingLeft = '.6rem';
+    return li;
+  };
 
-  preencher('#faltas', faltas.map((f) =>
-    item(`${dataBr(f.data)} - ${f.disciplina}: ${f.quantidade}`, `faltas/${f.id}`)), 'Nenhuma falta.');
+  const grupos = disciplinas.flatMap((d) => {
+    const dela = faltas.filter((f) => f.disciplina === d.nome);
+    if (!dela.length) return [];
+    const titulo = colorido(item(d.nome), d.nome);
+    titulo.style.color = corDe(d.nome);
+    titulo.style.fontWeight = '700';
+    titulo.style.marginTop = '.6rem';
+    return [titulo, ...dela.map((f) => {
+      const dia = new Date(f.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long' });
+      return colorido(item(`${dataBr(f.data)} - ${dia}`, `faltas/${f.id}`), d.nome);
+    })];
+  });
+  preencher('#faltas', grupos, 'Nenhuma falta.');
 
   preencher('#disciplinas', disciplinas.map((d) =>
-    item(`${d.nome} (${d.cargaHoraria} Horas)`, `disciplinas/${d.id}`)), 'Nenhuma disciplina.');
+    colorido(item(`${d.nome} (${d.cargaHoraria} Horas)`, `disciplinas/${d.id}`), d.nome)), 'Nenhuma disciplina.');
 
   document.querySelectorAll('select[name=disciplinaId]').forEach((select) => {
     const atual = select.value;
