@@ -1,5 +1,8 @@
 ﻿const $ = (seletor) => document.querySelector(seletor);
 
+// Curso escolhido nas abas (o navegador lembra o último)
+let cursoAtual = Number(localStorage.getItem('curso'));
+
 // Uma única função para falar com a API
 async function api(caminho, metodo = 'GET', corpo) {
   const resposta = await fetch(`/api/${caminho}`, {
@@ -50,9 +53,45 @@ function preencher(seletor, itens, vazio) {
 
 const dataBr = (iso) => iso.split('-').reverse().join('/');
 
+function escolherCurso(id) {
+  cursoAtual = id;
+  localStorage.setItem('curso', id);
+  document.querySelectorAll('form').forEach((form) => form.reset());
+  executar(async () => {});
+}
+
+// Uma aba por curso, mais o botão para adicionar
+function desenharAbas(cursos) {
+  const botoes = cursos.map((c) => {
+    const botao = document.createElement('button');
+    botao.textContent = c.nome;
+    botao.className = c.id === cursoAtual ? 'ativa' : '';
+    botao.onclick = () => escolherCurso(c.id);
+    return botao;
+  });
+  const novo = document.createElement('button');
+  novo.textContent = '+ Curso';
+  novo.onclick = () => {
+    $('#form-curso').reset();
+    $('#erro-curso').textContent = '';
+    $('#modal-curso').showModal();
+  };
+  $('#abas').replaceChildren(...botoes, novo);
+
+  const atual = cursos.find((c) => c.id === cursoAtual);
+  $('#curso-info').textContent =
+    [atual.nome, atual.instituicao, atual.periodo].filter(Boolean).join(' · ');
+}
+
 async function carregar() {
+  const cursos = await api('cursos');
+  if (!cursos.some((c) => c.id === cursoAtual)) cursoAtual = cursos[0].id;
+  desenharAbas(cursos);
+    await preencherPerfil(cursos);
+
+  const filtro = `?cursoId=${cursoAtual}`;
   const [painel, disciplinas, faltas] = await Promise.all(
-    [api('painel'), api('disciplinas'), api('faltas')]);
+    [api(`painel${filtro}`), api(`disciplinas${filtro}`), api(`faltas${filtro}`)]);
 
   preencher('#tarefas', painel.tarefas.map((t) => {
     const li = item(`${t.disciplina}: ${t.descricao}`, `tarefas/${t.id}`, t.concluida ? 'feita' : '');
@@ -73,7 +112,7 @@ async function carregar() {
       `avaliacoes/${a.id}`, d <= 3 ? 'urgente' : '');
   }), 'Nenhuma prova ou trabalho marcado.');
 
-    // uma cor para cada disciplina (sem vermelho, amarelo e verde)
+  // uma cor para cada disciplina (sem vermelho, amarelo e verde)
   const cores = ['#1d4ed8', '#7e22ce', '#c026a3', '#8b4513', '#0891b2', '#475569', '#172554', '#ea580c', '#ec4899', '#818cf8'];
   const corDe = (nome) => cores[disciplinas.findIndex((d) => d.nome === nome) % cores.length];
   const colorido = (li, nome) => {
@@ -114,6 +153,7 @@ function aoEnviar(formulario, rota) {
     const dados = Object.fromEntries(new FormData(form));
     for (const campo of ['disciplinaId', 'cargaHoraria', 'quantidade'])
       if (campo in dados) dados[campo] = Number(dados[campo]);
+    if (rota === 'disciplinas') dados.cursoId = cursoAtual;
     executar(async () => {
       await api(rota, 'POST', dados);
       form.reset();
@@ -126,3 +166,45 @@ aoEnviar('#form-tarefa', 'tarefas');
 aoEnviar('#form-avaliacao', 'avaliacoes');
 aoEnviar('#form-falta', 'faltas');
 executar(async () => {});
+
+
+// Perfil: seu nome e os dados do curso da aba aberta
+async function preencherPerfil(cursos) {
+  const perfil = await api('perfil');
+  const curso = cursos.find((c) => c.id === cursoAtual);
+  const campos = $('#form-perfil').elements;
+  campos.nomeAluno.value = perfil.nome;
+  campos.curso.value = curso.nome;
+  campos.instituicao.value = curso.instituicao ?? '';
+  campos.periodo.value = curso.periodo ?? '';
+  $('#curso-info').textContent =
+    [perfil.nome, curso.nome, curso.instituicao, curso.periodo].filter(Boolean).join(' · ');
+}
+
+$('#form-perfil').addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  const dados = Object.fromEntries(new FormData(evento.target));
+  executar(async () => {
+    await api('perfil', 'PUT', { nome: dados.nomeAluno });
+    await api(`cursos/${cursoAtual}`, 'PUT',
+      { nome: dados.curso, instituicao: dados.instituicao, periodo: dados.periodo });
+    $('#perfil').open = false;
+  });
+});
+
+// Modal de novo curso
+$('#cancelar-curso').onclick = () => $('#modal-curso').close();
+
+$('#form-curso').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const dados = Object.fromEntries(new FormData(evento.target));
+  try {
+    const criado = await api('cursos', 'POST', dados);
+    cursoAtual = criado.id;
+    localStorage.setItem('curso', criado.id);
+    $('#modal-curso').close();
+    executar(async () => {});
+  } catch (erro) {
+    $('#erro-curso').textContent = erro.message;
+  }
+});

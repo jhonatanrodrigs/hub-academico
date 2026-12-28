@@ -1,8 +1,17 @@
 namespace HubAcademico.Api.Models;
 
+public class Curso
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+    public string? Instituicao { get; set; }
+    public string? Periodo { get; set; }
+}
+
 public class Disciplina
 {
     public int Id { get; set; }
+    public int CursoId { get; set; }
     public string Nome { get; set; } = "";
     public int CargaHoraria { get; set; }
     public List<Falta> Faltas { get; set; } = [];
@@ -36,3 +45,10 @@ public class Falta
     public DateOnly Data { get; set; }
     public int Quantidade { get; set; }
 }
+
+public class Perfil
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+}
+

@@ -7,24 +7,25 @@ namespace HubAcademico.Api.Services;
 // Monta o resumo usado pela tela inicial e pelo bot
 public class PainelService(AppDbContext db, Relogio relogio)
 {
-    public async Task<Painel> MontarAsync(CancellationToken ct = default)
+    public async Task<Painel> MontarAsync(int? cursoId = null, CancellationToken ct = default)
     {
         var hoje = relogio.Hoje();
         var semana = Regras.InicioDaSemana(hoje);
 
         var tarefas = await db.Tarefas
-            .Where(t => t.Semana == semana)
+            .Where(t => t.Semana == semana && (cursoId == null || t.Disciplina!.CursoId == cursoId))
             .OrderBy(t => t.Concluida).ThenBy(t => t.Id)
             .Select(t => new TarefaSaida(t.Id, t.Disciplina!.Nome, t.Descricao, t.Concluida))
             .ToListAsync(ct);
 
         var avaliacoes = await db.Avaliacoes
-            .Where(a => a.Data >= hoje)
+            .Where(a => a.Data >= hoje && (cursoId == null || a.Disciplina!.CursoId == cursoId))
             .OrderBy(a => a.Data)
             .Select(a => new { a.Id, Disciplina = a.Disciplina!.Nome, a.Tipo, a.Titulo, a.Data })
             .ToListAsync(ct);
 
         var faltas = await db.Disciplinas
+            .Where(d => cursoId == null || d.CursoId == cursoId)
             .OrderBy(d => d.Nome)
             .Select(d => new { d.Nome, d.CargaHoraria, Total = d.Faltas.Sum(f => f.Quantidade) })
             .ToListAsync(ct);
