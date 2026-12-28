@@ -1,4 +1,4 @@
-const $ = (seletor) => document.querySelector(seletor);
+﻿const $ = (seletor) => document.querySelector(seletor);
 
 // Uma única função para falar com a API
 async function api(caminho, metodo = 'GET', corpo) {
@@ -82,7 +82,7 @@ async function carregar() {
     item(`${dataBr(f.data)} - ${f.disciplina}: ${f.quantidade}`, `faltas/${f.id}`)), 'Nenhuma falta.');
 
   preencher('#disciplinas', disciplinas.map((d) =>
-    item(`${d.nome} (${d.cargaHoraria} aulas)`, `disciplinas/${d.id}`)), 'Nenhuma disciplina.');
+    item(`${d.nome} (${d.cargaHoraria} Horas)`, `disciplinas/${d.id}`)), 'Nenhuma disciplina.');
 
   document.querySelectorAll('select[name=disciplinaId]').forEach((select) => {
     const atual = select.value;

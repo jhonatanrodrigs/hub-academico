@@ -7,7 +7,7 @@ IF OBJECT_ID('dbo.Disciplina') IS NULL
 CREATE TABLE dbo.Disciplina (
     Id            INT IDENTITY(1,1) PRIMARY KEY,
     Nome          NVARCHAR(100) NOT NULL UNIQUE,
-    CargaHoraria  INT NOT NULL CHECK (CargaHoraria > 0)  -- total de aulas
+    CargaHoraria  INT NOT NULL CHECK (CargaHoraria > 0)  -- carga horária em horas
 );
 GO
 IF OBJECT_ID('dbo.TarefaEstudo') IS NULL

@@ -3,8 +3,11 @@ namespace HubAcademico.Api.Services;
 // Regras puras, sem banco: são as mais fáceis de testar
 public static class Regras
 {
-    // Presença mínima de 75%: pode faltar até 25% das aulas
-    public static int LimiteDeFaltas(int cargaHoraria) => cargaHoraria * 25 / 100;
+    public const int MinutosPorAula = 50;
+
+    // CH em horas. Presença mínima de 75%: pode faltar até 25% das aulas
+    public static int LimiteDeFaltas(int cargaHoraria) =>
+        cargaHoraria * 60 * 25 / (MinutosPorAula * 100);
 
     public static DateOnly InicioDaSemana(DateOnly data) =>
         data.AddDays(-(((int)data.DayOfWeek + 6) % 7));

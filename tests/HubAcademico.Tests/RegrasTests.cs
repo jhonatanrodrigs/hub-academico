@@ -5,9 +5,9 @@ namespace HubAcademico.Tests;
 public class RegrasTests
 {
     [Theory]
-    [InlineData(60, 15)]
-    [InlineData(80, 20)]
-    [InlineData(30, 7)]   // 7,5 arredonda para baixo
+    [InlineData(54, 16)]  // 16,2 arredonda para baixo
+    [InlineData(60, 18)]
+    [InlineData(27, 8)]
     public void LimiteDeFaltas_e_25_por_cento(int carga, int esperado) =>
         Assert.Equal(esperado, Regras.LimiteDeFaltas(carga));
 
