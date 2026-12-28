@@ -35,6 +35,7 @@ public class Avaliacao
     public string Tipo { get; set; } = "Prova";
     public string Titulo { get; set; } = "";
     public DateOnly Data { get; set; }
+    public string Dificuldade { get; set; } = "Média";
 }
 
 public class Falta

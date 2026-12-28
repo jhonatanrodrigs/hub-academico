@@ -39,6 +39,11 @@
       <form id="form-avaliacao">
         <select name="disciplinaId" required></select>
         <select name="tipo"><option>Prova</option><option>Trabalho</option></select>
+        <select name="dificuldade">
+          <option value="Fácil">🟢 Fácil</option>
+          <option value="Média" selected>🟡 Média</option>
+          <option value="Difícil">🔴 Difícil</option>
+        </select>
         <input name="titulo" placeholder="Título" maxlength="150" required>
         <input name="data" type="date" required>
         <button>Adicionar</button>

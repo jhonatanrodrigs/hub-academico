@@ -73,3 +73,9 @@ BEGIN
         ADD CONSTRAINT UQ_Disciplina_CursoNome UNIQUE (CursoId, Nome);
 END
 GO
+-- Dificuldade de cada prova ou trabalho
+IF COL_LENGTH('dbo.Avaliacao', 'Dificuldade') IS NULL
+    ALTER TABLE dbo.Avaliacao ADD Dificuldade NVARCHAR(10) NOT NULL
+        CONSTRAINT DF_Avaliacao_Dificuldade DEFAULT N'Média'
+        CONSTRAINT CK_Avaliacao_Dificuldade CHECK (Dificuldade IN (N'Fácil', N'Média', N'Difícil'));
+GO

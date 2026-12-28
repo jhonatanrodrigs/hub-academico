@@ -16,7 +16,7 @@ ul { list-style: none; padding: 0; }
 li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #eee; }
 li span { flex: 1; }
 li.feita span { text-decoration: line-through; color: #888; }
-li.urgente span { color: #cd191e; font-weight: 600; }
+li.urgente span { font-weight: 700; }
 form { display: flex; flex-wrap: wrap; gap: .5rem; }
 input, select, button { font: inherit; padding: .45rem .6rem; border: 1px solid #cdd8ce; border-radius: 6px; }
 input, select { flex: 1; min-width: 8rem; }
