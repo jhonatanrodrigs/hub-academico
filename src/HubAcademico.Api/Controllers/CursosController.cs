@@ -11,17 +11,24 @@ namespace HubAcademico.Api.Controllers;
 public class CursosController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<List<Curso>> Listar() =>
-        await db.Cursos.OrderBy(c => c.Id).ToListAsync();
+    public async Task<List<Curso>> Listar(int? usuarioId) =>
+        await db.Cursos
+            .Where(c => usuarioId == null || c.UsuarioId == usuarioId)
+            .OrderBy(c => c.Id)
+            .ToListAsync();
 
     [HttpPost]
     public async Task<IActionResult> Criar(CursoEntrada entrada)
     {
-        if (await db.Cursos.AnyAsync(c => c.Nome == entrada.Nome))
+        if (!await db.Usuarios.AnyAsync(u => u.Id == entrada.UsuarioId))
+            return BadRequest(new { title = "Usuário não encontrado." });
+
+        if (await db.Cursos.AnyAsync(c => c.UsuarioId == entrada.UsuarioId && c.Nome == entrada.Nome))
             return Conflict(new { title = "Já existe um curso com esse nome." });
 
         var novo = new Curso
         {
+            UsuarioId = entrada.UsuarioId,
             Nome = entrada.Nome,
             Instituicao = entrada.Instituicao,
             Periodo = entrada.Periodo
@@ -37,7 +44,7 @@ public class CursosController(AppDbContext db) : ControllerBase
         var curso = await db.Cursos.FindAsync(id);
         if (curso is null) return NotFound();
 
-        if (await db.Cursos.AnyAsync(c => c.Id != id && c.Nome == entrada.Nome))
+        if (await db.Cursos.AnyAsync(c => c.Id != id && c.UsuarioId == curso.UsuarioId && c.Nome == entrada.Nome))
             return Conflict(new { title = "Já existe um curso com esse nome." });
 
         curso.Nome = entrada.Nome;
@@ -55,6 +62,9 @@ public class CursosController(AppDbContext db) : ControllerBase
 
         if (await db.Disciplinas.AnyAsync(d => d.CursoId == id))
             return Conflict(new { title = "Exclua antes as disciplinas desse curso." });
+
+        if (!await db.Cursos.AnyAsync(c => c.Id != id && c.UsuarioId == curso.UsuarioId))
+            return Conflict(new { title = "Esse é o único curso deste usuário." });
 
         db.Cursos.Remove(curso);
         await db.SaveChangesAsync();

@@ -6,12 +6,25 @@ namespace HubAcademico.Api.Dtos;
 public record CursoEntrada(
     [Required, StringLength(100)] string Nome,
     [StringLength(100)] string? Instituicao,
+    [StringLength(50)] string? Periodo,
+    int UsuarioId = 1);
+
+// Usuário novo já vem com o primeiro curso
+public record UsuarioEntrada(
+    [Required, StringLength(100)] string Nome,
+    [Required, StringLength(100)] string Curso,
+    [StringLength(100)] string? Instituicao,
     [StringLength(50)] string? Periodo);
+
+public record UsuarioNomeEntrada(
+    [Required, StringLength(100)] string Nome);
 
 public record DisciplinaEntrada(
     [Required, StringLength(100)] string Nome,
     [Range(1, 1000)] int CargaHoraria,
-    int CursoId = 1);
+    int CursoId = 1,
+    [StringLength(10)] string? ConcluidaEm = null,
+    [StringLength(10)] string? Semestre = null);
 
 public record TarefaEntrada(
     int DisciplinaId,
@@ -32,7 +45,7 @@ public record FaltaEntrada(
     [Range(1, 20)] int Quantidade);
 
 // O que a API devolve
-public record DisciplinaSaida(int Id, string Nome, int CargaHoraria, int CursoId);
+public record DisciplinaSaida(int Id, string Nome, int CargaHoraria, int CursoId, string? ConcluidaEm, string? Semestre);
 public record TarefaSaida(int Id, string Disciplina, string Descricao, bool Concluida, int Dia);
 public record AvaliacaoSaida(int Id, string Disciplina, string Tipo, string Titulo, DateOnly Data, int DiasRestantes, string Dificuldade);
 public record FaltaSaida(int Id, string Disciplina, DateOnly Data, int Quantidade);
@@ -43,5 +56,13 @@ public record Painel(
     List<AvaliacaoSaida> Avaliacoes,
     List<ResumoFaltas> Faltas);
 
-public record PerfilEntrada(
-    [Required, StringLength(100)] string Nome);
+public record UsuarioSaida(int Id, string Nome);
+
+public record ConclusaoEntrada([StringLength(10)] string? Semestre);
+
+public record CertificadoEntrada(
+    [Required, StringLength(150)] string Nome,
+    [Range(1, 2000)] int CargaHoraria,
+    int UsuarioId = 1);
+
+public record CertificadoSaida(int Id, string Nome, int CargaHoraria);
