@@ -16,13 +16,15 @@ public record DisciplinaEntrada(
 public record TarefaEntrada(
     int DisciplinaId,
     [Required, StringLength(200)] string Descricao,
-    DateOnly? Semana);
+    DateOnly? Semana,
+    [Range(1, 7)] int Dia = 1);
 
 public record AvaliacaoEntrada(
     int DisciplinaId,
     [Required, RegularExpression("^(Prova|Trabalho)$")] string Tipo,
     [Required, StringLength(150)] string Titulo,
-    [Required] DateOnly? Data);
+    [Required] DateOnly? Data,
+    [RegularExpression("^(Fácil|Média|Difícil)$")] string Dificuldade = "Média");
 
 public record FaltaEntrada(
     int DisciplinaId,
@@ -31,8 +33,8 @@ public record FaltaEntrada(
 
 // O que a API devolve
 public record DisciplinaSaida(int Id, string Nome, int CargaHoraria, int CursoId);
-public record TarefaSaida(int Id, string Disciplina, string Descricao, bool Concluida);
-public record AvaliacaoSaida(int Id, string Disciplina, string Tipo, string Titulo, DateOnly Data, int DiasRestantes);
+public record TarefaSaida(int Id, string Disciplina, string Descricao, bool Concluida, int Dia);
+public record AvaliacaoSaida(int Id, string Disciplina, string Tipo, string Titulo, DateOnly Data, int DiasRestantes, string Dificuldade);
 public record FaltaSaida(int Id, string Disciplina, DateOnly Data, int Quantidade);
 public record ResumoFaltas(string Disciplina, int Faltas, int Limite, int Restantes);
 public record Painel(

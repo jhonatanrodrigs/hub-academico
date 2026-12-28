@@ -21,7 +21,8 @@ public class AvaliacoesController(AppDbContext db) : ControllerBase
             DisciplinaId = entrada.DisciplinaId,
             Tipo = entrada.Tipo,
             Titulo = entrada.Titulo,
-            Data = entrada.Data!.Value
+            Data = entrada.Data!.Value,
+            Dificuldade = entrada.Dificuldade
         };
         db.Avaliacoes.Add(nova);
         await db.SaveChangesAsync();

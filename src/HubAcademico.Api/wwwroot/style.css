@@ -16,7 +16,7 @@ ul { list-style: none; padding: 0; }
 li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #eee; }
 li span { flex: 1; }
 li.feita span { text-decoration: line-through; color: #888; }
-li.urgente span { color: #cd191e; font-weight: 600; }
+li.urgente span { font-weight: 700; }
 form { display: flex; flex-wrap: wrap; gap: .5rem; }
 input, select, button { font: inherit; padding: .45rem .6rem; border: 1px solid #cdd8ce; border-radius: 6px; }
 input, select { flex: 1; min-width: 8rem; }
@@ -39,3 +39,14 @@ dialog form { flex-direction: column; }
 dialog input { flex: none; }
 button.secundario, button.secundario:hover { background: #fff; color: #23823a; }
 #erro-curso { color: #cd191e; margin: 0 0 .5rem; }
+
+/* Estudos Semanais */
+.semana { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+progress { appearance: none; width: 100%; height: .7rem; border: 0; border-radius: 99px; overflow: hidden; }
+progress::-webkit-progress-bar { background: #e3f3e6; }
+progress::-webkit-progress-value { background: #2f9e41; }
+progress::-moz-progress-bar { background: #2f9e41; }
+#progresso-texto { margin: .8rem 0 .2rem; font-size: .9rem; color: #555; }
+li.dia { font-weight: 700; color: #1f7a31; margin-top: .6rem; }
+li input[type=checkbox] { flex: none; min-width: auto; accent-color: #2f9e41; }
+#trazer-pendentes { width: 100%; margin: .5rem 0; }

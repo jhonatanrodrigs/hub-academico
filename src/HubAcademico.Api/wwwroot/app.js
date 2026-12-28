@@ -108,8 +108,12 @@ async function carregar() {
   preencher('#avaliacoes', painel.avaliacoes.map((a) => {
     const d = a.diasRestantes;
     const quando = d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
-    return item(`${a.tipo} de ${a.disciplina}: ${a.titulo}, ${dataBr(a.data)} (${quando})`,
+    const li = item(`${a.tipo} de ${a.disciplina}: ${a.titulo}, ${dataBr(a.data)} (${quando}) · ${a.dificuldade}`,
       `avaliacoes/${a.id}`, d <= 3 ? 'urgente' : '');
+    const cor = { 'Fácil': '#2f9e41', 'Média': '#e0a800', 'Difícil': '#cd191e' }[a.dificuldade];
+    li.style.borderLeft = `6px solid ${cor}`;
+    li.style.paddingLeft = '.6rem';
+    return li;
   }), 'Nenhuma prova ou trabalho marcado.');
 
   // uma cor para cada disciplina (sem vermelho, amarelo e verde)
@@ -120,6 +124,8 @@ async function carregar() {
     li.style.paddingLeft = '.6rem';
     return li;
   };
+
+  await desenharEstudos(painel.hoje, colorido); 
 
   const grupos = disciplinas.flatMap((d) => {
     const dela = faltas.filter((f) => f.disciplina === d.nome);
