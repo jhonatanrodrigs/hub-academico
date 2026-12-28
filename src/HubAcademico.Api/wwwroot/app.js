@@ -72,12 +72,9 @@ function desenharAbas(cursos) {
   const novo = document.createElement('button');
   novo.textContent = '+ Curso';
   novo.onclick = () => {
-    const nome = prompt('Nome do novo curso:')?.trim();
-    if (nome) executar(async () => {
-      const criado = await api('cursos', 'POST', { nome });
-      cursoAtual = criado.id;
-      localStorage.setItem('curso', criado.id);
-    });
+    $('#form-curso').reset();
+    $('#erro-curso').textContent = '';
+    $('#modal-curso').showModal();
   };
   $('#abas').replaceChildren(...botoes, novo);
 
@@ -90,6 +87,7 @@ async function carregar() {
   const cursos = await api('cursos');
   if (!cursos.some((c) => c.id === cursoAtual)) cursoAtual = cursos[0].id;
   desenharAbas(cursos);
+    await preencherPerfil(cursos);
 
   const filtro = `?cursoId=${cursoAtual}`;
   const [painel, disciplinas, faltas] = await Promise.all(
@@ -168,3 +166,45 @@ aoEnviar('#form-tarefa', 'tarefas');
 aoEnviar('#form-avaliacao', 'avaliacoes');
 aoEnviar('#form-falta', 'faltas');
 executar(async () => {});
+
+
+// Perfil: seu nome e os dados do curso da aba aberta
+async function preencherPerfil(cursos) {
+  const perfil = await api('perfil');
+  const curso = cursos.find((c) => c.id === cursoAtual);
+  const campos = $('#form-perfil').elements;
+  campos.nomeAluno.value = perfil.nome;
+  campos.curso.value = curso.nome;
+  campos.instituicao.value = curso.instituicao ?? '';
+  campos.periodo.value = curso.periodo ?? '';
+  $('#curso-info').textContent =
+    [perfil.nome, curso.nome, curso.instituicao, curso.periodo].filter(Boolean).join(' · ');
+}
+
+$('#form-perfil').addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  const dados = Object.fromEntries(new FormData(evento.target));
+  executar(async () => {
+    await api('perfil', 'PUT', { nome: dados.nomeAluno });
+    await api(`cursos/${cursoAtual}`, 'PUT',
+      { nome: dados.curso, instituicao: dados.instituicao, periodo: dados.periodo });
+    $('#perfil').open = false;
+  });
+});
+
+// Modal de novo curso
+$('#cancelar-curso').onclick = () => $('#modal-curso').close();
+
+$('#form-curso').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const dados = Object.fromEntries(new FormData(evento.target));
+  try {
+    const criado = await api('cursos', 'POST', dados);
+    cursoAtual = criado.id;
+    localStorage.setItem('curso', criado.id);
+    $('#modal-curso').close();
+    executar(async () => {});
+  } catch (erro) {
+    $('#erro-curso').textContent = erro.message;
+  }
+});

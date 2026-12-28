@@ -45,3 +45,10 @@ public class Falta
     public DateOnly Data { get; set; }
     public int Quantidade { get; set; }
 }
+
+public class Perfil
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+}
+

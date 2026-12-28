@@ -10,6 +10,16 @@
   <header><h1>Aphrimorar</h1></header>
   <nav id="abas"></nav>
   <p id="curso-info"></p>
+    <details id="perfil">
+    <summary>✏️ Editar meu perfil e este curso</summary>
+    <form id="form-perfil">
+      <input name="nomeAluno" placeholder="Seu nome" maxlength="100" required>
+      <input name="curso" placeholder="Curso" maxlength="100" required>
+      <input name="instituicao" placeholder="Faculdade ou escola" maxlength="100">
+      <input name="periodo" placeholder="Período (ex.: 1º período)" maxlength="50">
+      <button>Salvar</button>
+    </form>
+  </details>
   <p id="aviso" role="alert" hidden></p>
 
   <main>
@@ -59,6 +69,18 @@
       </form>
     </section>
   </main>
+
+  <dialog id="modal-curso">
+    <h2>Novo curso</h2>
+    <p id="erro-curso" role="alert"></p>
+    <form id="form-curso">
+      <input name="nome" placeholder="Nome do curso" maxlength="100" required>
+      <input name="instituicao" placeholder="Faculdade ou escola" maxlength="100">
+      <input name="periodo" placeholder="Período (ex.: 1º período)" maxlength="50">
+      <button>Criar curso</button>
+      <button type="button" id="cancelar-curso" class="secundario">Cancelar</button>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

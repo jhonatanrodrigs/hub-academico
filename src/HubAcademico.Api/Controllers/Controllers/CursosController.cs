@@ -31,6 +31,22 @@ public class CursosController(AppDbContext db) : ControllerBase
         return Created($"/api/cursos/{novo.Id}", novo);
     }
 
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Atualizar(int id, CursoEntrada entrada)
+    {
+        var curso = await db.Cursos.FindAsync(id);
+        if (curso is null) return NotFound();
+
+        if (await db.Cursos.AnyAsync(c => c.Id != id && c.Nome == entrada.Nome))
+            return Conflict(new { title = "Já existe um curso com esse nome." });
+
+        curso.Nome = entrada.Nome;
+        curso.Instituicao = entrada.Instituicao;
+        curso.Periodo = entrada.Periodo;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {

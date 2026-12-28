@@ -40,3 +40,6 @@ public record Painel(
     List<TarefaSaida> Tarefas,
     List<AvaliacaoSaida> Avaliacoes,
     List<ResumoFaltas> Faltas);
+
+public record PerfilEntrada(
+    [Required, StringLength(100)] string Nome);

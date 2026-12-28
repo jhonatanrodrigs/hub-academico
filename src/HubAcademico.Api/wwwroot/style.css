@@ -30,3 +30,12 @@ nav button { background: #fff; color: #1f7a31; border: 2px solid #23823a; border
 nav button:hover { background: #e3f3e6; }
 nav button.ativa { background: #23823a; color: #fff; }
 #curso-info { text-align: center; margin: .8rem 1rem 0; color: #1f7a31; font-weight: 600; }
+#perfil { max-width: 60rem; margin: .5rem auto 0; padding: 0 1rem; text-align: center; }
+#perfil summary { cursor: pointer; color: #1f7a31; }
+#perfil form { justify-content: center; margin-top: .5rem; }
+dialog { border: 0; border-top: 6px solid #2f9e41; border-radius: 12px; padding: 1.2rem; width: min(92vw, 24rem); box-shadow: 0 10px 30px #0005; }
+dialog::backdrop { background: #0008; }
+dialog form { flex-direction: column; }
+dialog input { flex: none; }
+button.secundario, button.secundario:hover { background: #fff; color: #23823a; }
+#erro-curso { color: #cd191e; margin: 0 0 .5rem; }
