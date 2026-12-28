@@ -23,6 +23,7 @@ function mostrarProgresso(tarefas) {
   barra.hidden = !tarefas.length;
   barra.max = tarefas.length || 1;
   barra.value = feitas;
+  if (semanasAdiante === 0) mostrarResumoEstudos(tarefas);
 }
 
 // Uma linha de estudo: clicar no texto também marca a caixinha
@@ -34,7 +35,10 @@ function linhaEstudo(t, tarefas) {
   caixa.type = 'checkbox';
   caixa.checked = t.concluida;
   const texto = document.createElement('span');
-  texto.textContent = `${t.disciplina}: ${t.descricao}`;
+  texto.textContent = t.descricao;
+  const materia = document.createElement('small');
+  materia.textContent = t.disciplina;
+  texto.append(materia);
   rotulo.append(caixa, texto);
   li.append(rotulo);
 

@@ -63,20 +63,33 @@ async function travando(botao, tarefa) {
 // ---------- peças da tela ----------
 
 // textContent evita que o texto digitado vire HTML
-function item(texto, classe = '') {
+// "detalhe" é a linha menor que fica embaixo do texto
+function item(texto, classe = '', detalhe = '') {
   const li = document.createElement('li');
   li.className = classe;
   const span = document.createElement('span');
   span.textContent = texto;
+  if (detalhe) {
+    const menor = document.createElement('small');
+    menor.textContent = detalhe;
+    span.append(menor);
+  }
   li.append(span);
   return li;
 }
+
+// Desenhos dos botões pequenos
+const icones = {
+  editar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>',
+  excluir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+};
 
 // Botão no fim de uma linha
 function botaoDaLinha(li, rotulo, acao, classe = '', dica = '') {
   const botao = document.createElement('button');
   botao.type = 'button';
-  botao.textContent = rotulo;
+  if (icones[rotulo]) botao.innerHTML = icones[rotulo];
+  else botao.textContent = rotulo;
   botao.className = classe;
   if (dica) {
     botao.title = dica;
@@ -89,10 +102,10 @@ function botaoDaLinha(li, rotulo, acao, classe = '', dica = '') {
 
 // "Excluir" com confirmação; "extra" avisa o que mais será apagado
 function comExcluir(li, nome, rota, recarregar, extra = '') {
-  return botaoDaLinha(li, 'Excluir', () => confirmar(
+  return botaoDaLinha(li, 'excluir', () => confirmar(
     'Excluir item?',
     `"${nome}" será excluído e não dá para desfazer. ${extra}`,
-    () => executar(() => api(rota, 'DELETE'), recarregar)));
+    () => executar(() => api(rota, 'DELETE'), recarregar)), 'icone excluir', `Excluir ${nome}`);
 }
 
 // Modal de confirmação antes de excluir
@@ -171,18 +184,19 @@ function bloco(card, nome, info, urgente, conteudo) {
 const emQuantoTempo = (dias) => dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
 
 function linhaProva(a) {
-  const li = item(`${a.tipo === 'Prova' ? '📝' : '📁'} ${a.titulo} · ${dataBr(a.data)} (${emQuantoTempo(a.diasRestantes)})`,
-    a.diasRestantes <= 3 ? 'urgente' : '');
+  const li = item(a.titulo, a.diasRestantes <= 3 ? 'urgente' : '',
+    `${dataBr(a.data)} (${emQuantoTempo(a.diasRestantes)})`);
   const etiqueta = document.createElement('span');
   etiqueta.textContent = a.dificuldade;
   etiqueta.className = `etiqueta ${{ 'Fácil': 'facil', 'Média': 'media', 'Difícil': 'dificil' }[a.dificuldade]}`;
   li.append(etiqueta);
-  botaoDaLinha(li, '✏️', () => editarAvaliacao(a), 'icone', `Editar ${a.titulo}`);
+  botaoDaLinha(li, 'editar', () => editarAvaliacao(a), 'icone', `Editar ${a.titulo}`);
   return comExcluir(li, a.titulo, `avaliacoes/${a.id}`, carregarProvas);
 }
 
 // As avaliações já chegam ordenadas pela data: a disciplina mais próxima vem primeiro
 function desenharProvas(avaliacoes) {
+  mostrarProximaAvaliacao(avaliacoes[0]);
   const nomes = [...new Set(avaliacoes.map((a) => a.disciplina))];
   preencher('#avaliacoes', nomes.map((nome) => {
     const dela = avaliacoes.filter((a) => a.disciplina === nome);
@@ -205,12 +219,55 @@ function desenharFaltas(faltas) {
     if (!dela.length || d.concluidaEm) return [];
     const linhas = dela.map((f) => {
       const dia = new Date(f.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long' });
-      const texto = `${dataBr(f.data)} - ${dia}`;
-      return comExcluir(item(texto), texto, `faltas/${f.id}`, carregarFaltas);
+      return comExcluir(item(dataBr(f.data), '', dia), `${dataBr(f.data)} - ${dia}`, `faltas/${f.id}`, carregarFaltas);
     });
     return [bloco('faltas', d.nome, '', false, linhas)];
   });
   preencher('#faltas', blocos, 'Nenhuma falta.');
+}
+
+// ---------- resumo do topo ----------
+
+function mostrarProximaAvaliacao(a) {
+  $('#stat-prova').textContent = a ? emQuantoTempo(a.diasRestantes) : 'Nenhuma';
+  $('#stat-prova-nome').textContent = a ? `${a.titulo}, ${a.disciplina}` : 'Nada marcado';
+  $('#stat-proxima').classList.toggle('alerta', Boolean(a) && a.diasRestantes <= 3);
+}
+
+function mostrarResumoDisciplinas() {
+  const ativas = disciplinas.filter((d) => !d.concluidaEm);
+  $('#stat-disciplinas').textContent = ativas.length;
+  $('#stat-ch').textContent = `${ativas.reduce((soma, d) => soma + d.cargaHoraria, 0)} horas de carga total`;
+}
+
+function mostrarResumoEstudos(tarefas) {
+  const feitas = tarefas.filter((t) => t.concluida).length;
+  $('#stat-estudos').textContent = tarefas.length ? `${feitas} de ${tarefas.length}` : 'Nenhum';
+  $('#stat-barra').max = tarefas.length || 1;
+  $('#stat-barra').value = feitas;
+}
+
+// ---------- menu lateral ----------
+
+const titulos = {
+  inicio: 'Visão geral', disciplinas: 'Disciplinas', estudos: 'Estudos Semanais',
+  provas: 'Provas e Trabalhos', faltas: 'Faltas', certificados: 'Certificados',
+};
+
+// "Visão geral" mostra tudo; as outras opções mostram um quadro só, maior
+function mostrarSecao() {
+  const pedido = location.hash.replace('#/', '');
+  const secao = Object.hasOwn(titulos, pedido) ? pedido : 'inicio';
+  $('#titulo-pagina').textContent = titulos[secao];
+  $('#resumo').hidden = secao !== 'inicio';
+  $('main').classList.toggle('uma', secao !== 'inicio');
+  document.querySelectorAll('main section').forEach((quadro) => {
+    quadro.hidden = secao !== 'inicio' && quadro.id !== `card-${secao}`;
+  });
+  document.querySelectorAll('#secoes a').forEach((link) => {
+    if (link.dataset.secao === secao) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
 }
 
 // ---------- carregar ----------
@@ -232,6 +289,8 @@ async function carregarCurso() {
 
   preencherDisciplinas();
   desenharDisciplinas();
+  mostrarResumoDisciplinas();
+  mostrarResumoEstudos(painel.tarefas);
   desenharProvas(painel.avaliacoes);
   desenharFaltas(faltas);
   await carregarEstudos();
@@ -248,7 +307,7 @@ async function carregarFaltas() {
 
 function preencherDisciplinas() {
   const ativas = disciplinas.filter((d) => !d.concluidaEm);
-  document.querySelectorAll('main select[name=disciplinaId]').forEach((select) => {
+  document.querySelectorAll('dialog[data-cadastro] select[name=disciplinaId]').forEach((select) => {
     const atual = select.value;
     select.replaceChildren(new Option(ativas.length ? 'Escolha' : 'Sem disciplina', ''),
       ...ativas.map((d) => new Option(d.nome, d.id)));
@@ -311,11 +370,12 @@ function preencherPerfil() {
   campos.periodo.value = curso.periodo ?? '';
   $('#curso-info').textContent =
     [nome, curso.nome, curso.instituicao, curso.periodo].filter(Boolean).join(' · ');
+  $('#avatar').textContent = nome.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase();
 }
 
 // Ao trocar de curso ou de usuário, os formulários começam limpos
 function limparTela() {
-  document.querySelectorAll('main form').forEach((form) => form.reset());
+  document.querySelectorAll('dialog[data-cadastro] form').forEach((form) => form.reset());
   for (const card in abertos) abertos[card] = null;
 }
 
@@ -351,35 +411,28 @@ function aoEnviar(seletor, salvar) {
   });
 }
 
-// Limpa o que foi digitado, mas mantém as escolhas (disciplina, dia...) para o próximo
-function limparTexto(form) {
-  const campos = form.querySelectorAll('input:not([type=hidden])');
+// Abre o modal de cadastro: limpa o que foi digitado,
+// mas mantém as escolhas (disciplina, dia...) da última vez
+function abrirCadastro(seletor) {
+  const modal = $(seletor);
+  const campos = modal.querySelectorAll('input:not([type=hidden])');
   campos.forEach((campo) => { campo.value = campo.defaultValue; });
-  campos[0].focus();
+  modal.querySelector('.erro').textContent = '';
+  modal.showModal();
+  modal.querySelector('form select, form input:not([type=hidden])').focus();
 }
+document.querySelectorAll('[data-abrir]').forEach((botao) => {
+  botao.onclick = () => abrirCadastro(`#${botao.dataset.abrir}`);
+});
 
-// Formulário de cadastro: envia, atualiza só o quadro dele e limpa
-function aoCadastrar(seletor, rota, recarregar, completar = () => ({})) {
-  aoEnviar(seletor, (dados, form) => executar(async () => {
-    await api(rota, 'POST', { ...dados, ...completar() });
-    limparTexto(form);
-  }, recarregar));
-}
-
-aoCadastrar('#form-disciplina', 'disciplinas', carregarCurso, () => ({ cursoId: cursoAtual }));
-aoCadastrar('#form-tarefa', 'tarefas', carregarEstudos);
-aoCadastrar('#form-avaliacao', 'avaliacoes', carregarProvas);
-aoCadastrar('#form-falta', 'faltas', carregarFaltas);
-aoCadastrar('#form-certificado', 'certificados', carregarCertificados, () => ({ usuarioId: usuarioAtual }));
-
-aoEnviar('#form-perfil', (dados) => executar(async () => {
-  await api(`usuarios/${usuarioAtual}`, 'PUT', { nome: dados.nomeAluno });
-  await api(`cursos/${cursoAtual}`, 'PUT',
-    { nome: dados.curso, instituicao: dados.instituicao, periodo: dados.periodo });
-  $('#perfil').open = false;
-}, carregarUsuarios, carregarCursos));
+$('#abrir-perfil').onclick = () => {
+  preencherPerfil();
+  $('#modal-perfil .erro').textContent = '';
+  $('#modal-perfil').showModal();
+};
 
 $('#excluir-curso').onclick = () => {
+  $('#modal-perfil').close();
   const curso = cursos.find((c) => c.id === cursoAtual);
   confirmar('Excluir curso?',
     `O curso "${curso.nome}" será excluído. Se ele ainda tiver disciplinas, exclua as disciplinas antes.`,
@@ -387,6 +440,7 @@ $('#excluir-curso').onclick = () => {
 };
 
 $('#excluir-usuario').onclick = () => {
+  $('#modal-perfil').close();
   const usuario = usuarios.find((u) => u.id === usuarioAtual);
   confirmar('Excluir usuário?',
     `Isso apaga "${usuario.nome}" com os cursos, disciplinas, estudos, provas, faltas e certificados dele. Não dá para desfazer.`,
@@ -405,19 +459,39 @@ function abrirModal(seletor, valores = {}) {
   modal.showModal();
 }
 
-// O erro de um modal aparece dentro dele, e ele só fecha se salvar
-function aoSalvarModal(seletor, salvar) {
+// O erro de um modal aparece dentro dele, e ele só fecha se salvar.
+// Depois de fechar, "recarregar" atualiza os quadros.
+function aoSalvarModal(seletor, salvar, ...recarregar) {
   aoEnviar(`${seletor} form`, async (dados) => {
     const erro = $(`${seletor} .erro`);
     erro.textContent = '';
     try {
       await salvar(dados);
-      $(seletor).close();
     } catch (falha) {
       erro.textContent = falha.message;
+      return;
     }
+    $(seletor).close();
+    await executar(() => {}, ...recarregar);
   });
 }
+
+// Cadastros: envia e atualiza só o quadro dele
+function aoCadastrar(seletor, rota, recarregar, completar = () => ({})) {
+  aoSalvarModal(seletor, (dados) => api(rota, 'POST', { ...dados, ...completar() }), recarregar);
+}
+
+aoCadastrar('#modal-nova-disciplina', 'disciplinas', carregarCurso, () => ({ cursoId: cursoAtual }));
+aoCadastrar('#modal-novo-estudo', 'tarefas', carregarEstudos);
+aoCadastrar('#modal-nova-avaliacao', 'avaliacoes', carregarProvas);
+aoCadastrar('#modal-nova-falta', 'faltas', carregarFaltas);
+aoCadastrar('#modal-novo-certificado', 'certificados', carregarCertificados, () => ({ usuarioId: usuarioAtual }));
+
+aoSalvarModal('#modal-perfil', async (dados) => {
+  await api(`usuarios/${usuarioAtual}`, 'PUT', { nome: dados.nomeAluno });
+  await api(`cursos/${cursoAtual}`, 'PUT',
+    { nome: dados.curso, instituicao: dados.instituicao, periodo: dados.periodo });
+}, carregarUsuarios, carregarCursos);
 
 document.querySelectorAll('dialog .cancelar').forEach((botao) => {
   botao.onclick = () => botao.closest('dialog').close();
@@ -469,5 +543,7 @@ aoSalvarModal('#modal-avaliacao', async (dados) => {
 });
 
 $('#fechar-aviso').onclick = fecharAviso;
+window.onhashchange = mostrarSecao;
+mostrarSecao();
 
 executar(carregarTudo);
