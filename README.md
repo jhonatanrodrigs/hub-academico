@@ -1,4 +1,4 @@
-# Aphrimorar
+# Hub Acadêmico
 
 [![CI-CD](https://github.com/jhonatanrodrigs/hub-academico/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/jhonatanrodrigs/hub-academico/actions/workflows/ci-cd.yml)
 

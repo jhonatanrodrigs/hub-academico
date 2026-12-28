@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aphrimorar</title>
+  <title>Hub Acadêmico</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><h1>Aphrimorar</h1></header>
+  <header><h1>Hub Acadêmico</h1></header>
   <p id="aviso" role="alert" hidden></p>
 
   <main>
@@ -33,15 +33,16 @@
       </form>
     </section>
 
-        <section>
+    <section>
       <h2>Faltas</h2>
+      <ul id="resumo-faltas"></ul>
       <form id="form-falta">
         <select name="disciplinaId" required></select>
         <input name="data" type="date" required>
-        <input name="quantidade" type="hidden" value="2">
+        <input name="quantidade" type="number" min="1" max="20" value="2" required>
         <button>Lançar</button>
       </form>
-      <details open>
+      <details>
         <summary>Faltas lançadas</summary>
         <ul id="faltas"></ul>
       </details>
