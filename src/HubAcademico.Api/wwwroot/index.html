@@ -3,62 +3,289 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hub Acadêmico</title>
+  <title>Aphrimorar</title>
+  <link rel="icon" type="image/svg+xml" href="icone.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><h1>Hub Acadêmico</h1></header>
-  <p id="aviso" role="alert" hidden></p>
+  <aside id="menu">
+    <a class="marca" href="#/inicio">
+      <img src="icone.svg" alt="" width="40" height="40">
+      <h1>Aphrimorar</h1>
+    </a>
+    <nav id="secoes" aria-label="Seções">
+      <a href="#/inicio" data-secao="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Visão geral</span></a>
+      <a href="#/disciplinas" data-secao="disciplinas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Disciplinas</span></a>
+      <a href="#/estudos" data-secao="estudos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-4.5"/></svg><span>Estudos Semanais</span></a>
+      <a href="#/provas" data-secao="provas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Provas e Trabalhos</span></a>
+      <a href="#/faltas" data-secao="faltas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11-5.7M16 16l5 5M21 16l-5 5"/></svg><span>Faltas</span></a>
+      <a href="#/certificados" data-secao="certificados"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg><span>Certificados</span></a>
+    </nav>
+  </aside>
 
-  <main>
-    <section>
-      <h2>Estudar nesta semana</h2>
-      <ul id="tarefas"></ul>
-      <form id="form-tarefa">
-        <select name="disciplinaId" required></select>
-        <input name="descricao" placeholder="O que estudar" maxlength="200" required>
-        <button>Adicionar</button>
-      </form>
-    </section>
+  <div id="conteudo">
+    <header id="topo">
+      <div>
+        <h2 id="titulo-pagina">Visão geral</h2>
+        <p id="curso-info"></p>
+      </div>
+      <div id="barra-usuario">
+        <select id="usuarios" aria-label="Usuário"></select>
+        <button type="button" id="novo-usuario" class="secundario">+ Usuário</button>
+        <button type="button" id="abrir-perfil" class="secundario" title="Editar meu perfil e este curso">
+          <span id="avatar" aria-hidden="true"></span>Meu perfil
+        </button>
+      </div>
+    </header>
 
-    <section>
-      <h2>Provas e trabalhos</h2>
-      <ul id="avaliacoes"></ul>
-      <form id="form-avaliacao">
-        <select name="disciplinaId" required></select>
-        <select name="tipo"><option>Prova</option><option>Trabalho</option></select>
-        <input name="titulo" placeholder="Título" maxlength="150" required>
-        <input name="data" type="date" required>
-        <button>Adicionar</button>
-      </form>
-    </section>
+    <nav id="abas" aria-label="Cursos"></nav>
 
-    <section>
-      <h2>Faltas</h2>
-      <ul id="resumo-faltas"></ul>
-      <form id="form-falta">
-        <select name="disciplinaId" required></select>
-        <input name="data" type="date" required>
-        <input name="quantidade" type="number" min="1" max="20" value="2" required>
-        <button>Lançar</button>
-      </form>
+    <div id="resumo">
+      <a href="#/disciplinas"><h3>Disciplinas cursando</h3><strong id="stat-disciplinas">0</strong><small id="stat-ch"></small></a>
+      <a href="#/provas" id="stat-proxima"><h3>Próxima avaliação</h3><strong id="stat-prova">—</strong><small id="stat-prova-nome"></small></a>
+      <a href="#/estudos"><h3>Estudos desta semana</h3><strong id="stat-estudos">—</strong><progress id="stat-barra" max="1" value="0" aria-label="Progresso da semana"></progress></a>
+      <a href="#/certificados"><h3>Horas em certificados</h3><strong id="stat-horas">0</strong><small id="stat-certificados"></small></a>
+    </div>
+
+    <main>
+    <section id="card-disciplinas">
+      <div class="cabecalho">
+        <h2>Disciplinas</h2>
+        <button type="button" data-abrir="modal-nova-disciplina">+ Disciplina</button>
+      </div>
+      <ul id="disciplinas"></ul>
       <details>
-        <summary>Faltas lançadas</summary>
-        <ul id="faltas"></ul>
+        <summary id="titulo-concluidas">Concluídas</summary>
+        <ul id="concluidas"></ul>
       </details>
     </section>
 
-    <section>
-      <h2>Disciplinas</h2>
-      <ul id="disciplinas"></ul>
-      <form id="form-disciplina">
-        <input name="nome" placeholder="Nome" maxlength="100" required>
-        <input name="cargaHoraria" type="number" min="1" max="1000" placeholder="Total de aulas" required>
-        <button>Cadastrar</button>
-      </form>
+    <section id="card-estudos">
+      <div class="cabecalho">
+        <h2>Estudos Semanais</h2>
+        <button type="button" data-abrir="modal-novo-estudo">+ Estudo</button>
+      </div>
+      <div class="semana">
+        <button type="button" id="semana-anterior" title="Semana anterior" aria-label="Semana anterior">‹</button>
+        <div>
+          <strong id="semana-titulo"></strong>
+          <button type="button" id="semana-hoje" class="secundario" hidden>Hoje</button>
+        </div>
+        <button type="button" id="semana-proxima" title="Próxima semana" aria-label="Próxima semana">›</button>
+      </div>
+      <p id="progresso-texto"></p>
+      <progress id="progresso" max="1" value="0"></progress>
+      <ul id="tarefas"></ul>
+      <button type="button" id="trazer-pendentes" class="secundario" hidden></button>
+    </section>
+
+    <section id="card-provas">
+      <div class="cabecalho">
+        <h2>Provas e Trabalhos</h2>
+        <button type="button" data-abrir="modal-nova-avaliacao">+ Adicionar</button>
+      </div>
+      <ul id="avaliacoes"></ul>
+    </section>
+
+    <section id="card-faltas">
+      <div class="cabecalho">
+        <h2>Faltas</h2>
+        <button type="button" data-abrir="modal-nova-falta">+ Falta</button>
+      </div>
+      <ul id="faltas"></ul>
+    </section>
+
+    <section id="card-certificados">
+      <div class="cabecalho">
+        <h2>Certificados</h2>
+        <button type="button" data-abrir="modal-novo-certificado">+ Certificado</button>
+      </div>
+      <p id="total-certificados"></p>
+      <ul id="certificados"></ul>
     </section>
   </main>
 
+    <footer>Criado por <strong>Jhonatan Rodrigues</strong></footer>
+  </div>
+
+  <dialog id="modal-nova-disciplina" data-cadastro>
+    <h2>Nova disciplina</h2>
+    <p class="erro" role="alert"></p>
+    <form id="form-disciplina">
+        <label class="campo">Nome da disciplina<input name="nome" maxlength="100" required></label>
+        <label class="campo">CH total (horas)<input name="cargaHoraria" type="number" min="1" max="1000" required></label>
+        <div class="acoes">
+          <button type="button" class="secundario cancelar">Cancelar</button>
+          <button>Cadastrar</button>
+        </div>
+      </form>
+  </dialog>
+
+  <dialog id="modal-novo-estudo" data-cadastro>
+    <h2>Novo estudo</h2>
+    <p class="erro" role="alert"></p>
+    <form id="form-tarefa">
+        <label class="campo">Disciplina<select name="disciplinaId" required></select></label>
+        <label class="campo">Dia
+          <select name="dia">
+            <option value="1">Segunda</option>
+            <option value="2">Terça</option>
+            <option value="3">Quarta</option>
+            <option value="4">Quinta</option>
+            <option value="5">Sexta</option>
+            <option value="6">Sábado</option>
+            <option value="7">Domingo</option>
+          </select>
+        </label>
+        <label class="campo">O que estudar<input name="descricao" maxlength="200" required></label>
+        <input name="semana" type="hidden">
+        <div class="acoes">
+          <button type="button" class="secundario cancelar">Cancelar</button>
+          <button>Adicionar</button>
+        </div>
+      </form>
+  </dialog>
+
+  <dialog id="modal-nova-avaliacao" data-cadastro>
+    <h2>Nova prova ou trabalho</h2>
+    <p class="erro" role="alert"></p>
+    <form id="form-avaliacao">
+        <label class="campo">Disciplina<select name="disciplinaId" required></select></label>
+        <label class="campo">Tipo<select name="tipo"><option>Prova</option><option>Trabalho</option></select></label>
+        <label class="campo">Dificuldade
+          <select name="dificuldade">
+            <option value="Fácil">Fácil</option>
+            <option value="Média" selected>Média</option>
+            <option value="Difícil">Difícil</option>
+          </select>
+        </label>
+        <label class="campo">Título<input name="titulo" maxlength="150" required></label>
+        <label class="campo">Prova/entrega em<input name="data" type="date" required></label>
+        <div class="acoes">
+          <button type="button" class="secundario cancelar">Cancelar</button>
+          <button>Adicionar</button>
+        </div>
+      </form>
+  </dialog>
+
+  <dialog id="modal-nova-falta" data-cadastro>
+    <h2>Lançar falta</h2>
+    <p class="erro" role="alert"></p>
+    <form id="form-falta">
+        <label class="campo">Disciplina<select name="disciplinaId" required></select></label>
+        <label class="campo">Dia da falta<input name="data" type="date" required></label>
+        <input name="quantidade" type="hidden" value="2">
+        <div class="acoes">
+          <button type="button" class="secundario cancelar">Cancelar</button>
+          <button>Lançar</button>
+        </div>
+      </form>
+  </dialog>
+
+  <dialog id="modal-novo-certificado" data-cadastro>
+    <h2>Novo certificado</h2>
+    <p class="erro" role="alert"></p>
+    <form id="form-certificado">
+        <label class="campo">Nome do curso<input name="nome" maxlength="150" required></label>
+        <label class="campo">CH (horas)<input name="cargaHoraria" type="number" min="1" max="2000" required></label>
+        <div class="acoes">
+          <button type="button" class="secundario cancelar">Cancelar</button>
+          <button>Adicionar</button>
+        </div>
+      </form>
+  </dialog>
+
+  <dialog id="modal-perfil">
+    <h2>Meu perfil e este curso</h2>
+    <p class="erro" role="alert"></p>
+    <form id="form-perfil">
+      <label class="campo">Seu nome<input name="nomeAluno" maxlength="100" required></label>
+      <label class="campo">Curso<input name="curso" maxlength="100" required></label>
+      <label class="campo">Faculdade ou escola<input name="instituicao" maxlength="100"></label>
+      <label class="campo">Período<input name="periodo" placeholder="ex.: 1º período" maxlength="50"></label>
+      <div class="acoes">
+        <button type="button" class="secundario cancelar">Cancelar</button>
+        <button>Salvar</button>
+      </div>
+    </form>
+    <p class="exclusoes">
+      <button type="button" id="excluir-curso" class="link-perigo">Excluir este curso</button>
+      <button type="button" id="excluir-usuario" class="link-perigo">Excluir este usuário</button>
+    </p>
+  </dialog>
+
+  <dialog id="modal-usuario">
+    <h2>Novo usuário</h2>
+    <p class="erro" role="alert"></p>
+    <form>
+      <label class="campo">Nome<input name="nome" maxlength="100" required></label>
+      <label class="campo">Primeiro curso<input name="curso" maxlength="100" required></label>
+      <label class="campo">Faculdade ou escola<input name="instituicao" maxlength="100"></label>
+      <label class="campo">Período<input name="periodo" placeholder="ex.: 1º período" maxlength="50"></label>
+      <div class="acoes">
+        <button type="button" class="secundario cancelar">Cancelar</button>
+        <button>Criar usuário</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-curso">
+    <h2>Novo curso</h2>
+    <p class="erro" role="alert"></p>
+    <form>
+      <label class="campo">Nome do curso<input name="nome" maxlength="100" required></label>
+      <label class="campo">Faculdade ou escola<input name="instituicao" maxlength="100"></label>
+      <label class="campo">Período<input name="periodo" placeholder="ex.: 1º período" maxlength="50"></label>
+      <div class="acoes">
+        <button type="button" class="secundario cancelar">Cancelar</button>
+        <button>Criar curso</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-disciplina">
+    <h2>Editar disciplina</h2>
+    <p class="erro" role="alert"></p>
+    <form>
+      <label class="campo">Nome da disciplina<input name="nome" maxlength="100" required></label>
+      <label class="campo">CH total (horas)<input name="cargaHoraria" type="number" min="1" max="1000" required></label>
+      <div class="acoes">
+        <button type="button" class="secundario cancelar">Cancelar</button>
+        <button>Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-avaliacao">
+    <h2>Editar prova ou trabalho</h2>
+    <p class="erro" role="alert"></p>
+    <form>
+      <label class="campo">Disciplina<select name="disciplinaId" required></select></label>
+      <label class="campo">Tipo<select name="tipo"><option>Prova</option><option>Trabalho</option></select></label>
+      <label class="campo">Dificuldade
+        <select name="dificuldade">
+          <option value="Fácil">Fácil</option>
+          <option value="Média">Média</option>
+          <option value="Difícil">Difícil</option>
+        </select>
+      </label>
+      <label class="campo">Título<input name="titulo" maxlength="150" required></label>
+      <label class="campo">Prova/entrega em<input name="data" type="date" required></label>
+      <div class="acoes">
+        <button type="button" class="secundario cancelar">Cancelar</button>
+        <button>Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" role="alert" hidden>
+    <span></span>
+    <button type="button" id="fechar-aviso" aria-label="Fechar aviso">✕</button>
+  </div>
+
+  <script src="historico.js"></script>
+  <script src="estudos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

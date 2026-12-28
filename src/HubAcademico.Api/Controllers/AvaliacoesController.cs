@@ -21,11 +21,30 @@ public class AvaliacoesController(AppDbContext db) : ControllerBase
             DisciplinaId = entrada.DisciplinaId,
             Tipo = entrada.Tipo,
             Titulo = entrada.Titulo,
-            Data = entrada.Data!.Value
+            Data = entrada.Data!.Value,
+            Dificuldade = entrada.Dificuldade
         };
         db.Avaliacoes.Add(nova);
         await db.SaveChangesAsync();
         return Created($"/api/avaliacoes/{nova.Id}", new { nova.Id });
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Atualizar(int id, AvaliacaoEntrada entrada)
+    {
+        var avaliacao = await db.Avaliacoes.FindAsync(id);
+        if (avaliacao is null) return NotFound();
+
+        if (!await db.Disciplinas.AnyAsync(d => d.Id == entrada.DisciplinaId))
+            return BadRequest(new { title = "Disciplina não encontrada." });
+
+        avaliacao.DisciplinaId = entrada.DisciplinaId;
+        avaliacao.Tipo = entrada.Tipo;
+        avaliacao.Titulo = entrada.Titulo;
+        avaliacao.Data = entrada.Data!.Value;
+        avaliacao.Dificuldade = entrada.Dificuldade;
+        await db.SaveChangesAsync();
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]

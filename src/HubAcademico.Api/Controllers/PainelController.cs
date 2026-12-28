@@ -9,5 +9,5 @@ namespace HubAcademico.Api.Controllers;
 public class PainelController(PainelService painel) : ControllerBase
 {
     [HttpGet("painel")]
-    public Task<Painel> Ver(CancellationToken ct) => painel.MontarAsync(ct);
+    public Task<Painel> Ver(int? cursoId, CancellationToken ct) => painel.MontarAsync(cursoId, ct);
 }
