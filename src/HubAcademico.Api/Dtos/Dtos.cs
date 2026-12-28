@@ -3,9 +3,15 @@ using System.ComponentModel.DataAnnotations;
 namespace HubAcademico.Api.Dtos;
 
 // O que a API recebe
+public record CursoEntrada(
+    [Required, StringLength(100)] string Nome,
+    [StringLength(100)] string? Instituicao,
+    [StringLength(50)] string? Periodo);
+
 public record DisciplinaEntrada(
     [Required, StringLength(100)] string Nome,
-    [Range(1, 1000)] int CargaHoraria);
+    [Range(1, 1000)] int CargaHoraria,
+    int CursoId = 1);
 
 public record TarefaEntrada(
     int DisciplinaId,
@@ -24,7 +30,7 @@ public record FaltaEntrada(
     [Range(1, 20)] int Quantidade);
 
 // O que a API devolve
-public record DisciplinaSaida(int Id, string Nome, int CargaHoraria);
+public record DisciplinaSaida(int Id, string Nome, int CargaHoraria, int CursoId);
 public record TarefaSaida(int Id, string Disciplina, string Descricao, bool Concluida);
 public record AvaliacaoSaida(int Id, string Disciplina, string Tipo, string Titulo, DateOnly Data, int DiasRestantes);
 public record FaltaSaida(int Id, string Disciplina, DateOnly Data, int Quantidade);

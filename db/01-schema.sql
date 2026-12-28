@@ -36,3 +36,40 @@ CREATE TABLE dbo.Falta (
     Quantidade    INT NOT NULL CHECK (Quantidade > 0)     -- aulas perdidas no dia
 );
 GO
+-- Cursos (faculdade e técnicos)
+IF OBJECT_ID('dbo.Curso') IS NULL
+CREATE TABLE dbo.Curso (
+    Id          INT IDENTITY(1,1) PRIMARY KEY,
+    Nome        NVARCHAR(100) NOT NULL UNIQUE,
+    Instituicao NVARCHAR(100) NULL,
+    Periodo     NVARCHAR(50)  NULL
+);
+GO
+-- Dados do dono do app: só existe uma linha
+IF OBJECT_ID('dbo.Perfil') IS NULL
+CREATE TABLE dbo.Perfil (
+    Id   INT NOT NULL PRIMARY KEY CHECK (Id = 1),
+    Nome NVARCHAR(100) NOT NULL
+);
+GO
+IF NOT EXISTS (SELECT 1 FROM dbo.Curso)
+    INSERT INTO dbo.Curso (Nome, Instituicao, Periodo)
+    VALUES (N'Sistemas de Informação', N'IFG', N'1º período');
+GO
+-- Cada disciplina pertence a um curso (as que já existem vão para o primeiro)
+IF COL_LENGTH('dbo.Disciplina', 'CursoId') IS NULL
+    ALTER TABLE dbo.Disciplina ADD CursoId INT NOT NULL
+        CONSTRAINT DF_Disciplina_Curso DEFAULT 1
+        CONSTRAINT FK_Disciplina_Curso REFERENCES dbo.Curso(Id);
+GO
+-- O nome passa a ser único dentro de cada curso
+IF INDEXPROPERTY(OBJECT_ID('dbo.Disciplina'), 'UQ_Disciplina_CursoNome', 'IndexID') IS NULL
+BEGIN
+    DECLARE @antiga sysname = (SELECT name FROM sys.key_constraints
+        WHERE parent_object_id = OBJECT_ID('dbo.Disciplina') AND type = 'UQ');
+    IF @antiga IS NOT NULL
+        EXEC('ALTER TABLE dbo.Disciplina DROP CONSTRAINT ' + @antiga);
+    ALTER TABLE dbo.Disciplina
+        ADD CONSTRAINT UQ_Disciplina_CursoNome UNIQUE (CursoId, Nome);
+END
+GO
