@@ -8,8 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.*" />
+  </ItemGroup>
+
+  <!-- O script do banco vai dentro do programa -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\db\schema.sql" LogicalName="schema.sql" />
   </ItemGroup>
 
 </Project>
