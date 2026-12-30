@@ -54,20 +54,20 @@ public class CursosController(AppDbContext db) : ControllerBase
         return NoContent();
     }
 
+    // Apaga o curso com as disciplinas dele (o banco apaga estudos, provas e faltas junto)
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {
         var curso = await db.Cursos.FindAsync(id);
         if (curso is null) return NotFound();
 
-        if (await db.Disciplinas.AnyAsync(d => d.CursoId == id))
-            return Conflict(new { title = "Exclua antes as disciplinas desse curso." });
-
         if (!await db.Cursos.AnyAsync(c => c.Id != id && c.UsuarioId == curso.UsuarioId))
             return Conflict(new { title = "Esse é o único curso deste usuário." });
 
+        var disciplinas = await db.Disciplinas.Where(d => d.CursoId == id).ToListAsync();
+        db.Disciplinas.RemoveRange(disciplinas);
         db.Cursos.Remove(curso);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync();   // apaga tudo junto, ou nada
         return NoContent();
     }
 }

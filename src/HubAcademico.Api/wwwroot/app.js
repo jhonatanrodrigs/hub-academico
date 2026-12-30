@@ -356,7 +356,18 @@ function desenharAbas() {
   const novo = document.createElement('button');
   novo.textContent = '+ Curso';
   novo.onclick = () => abrirModal('#modal-curso');
-  $('#abas').replaceChildren(...botoes, novo);
+  botoes.push(novo);
+
+  // só dá para excluir se sobrar outro curso
+  if (cursos.length > 1) {
+    const excluir = document.createElement('button');
+    excluir.textContent = 'Excluir curso';
+    excluir.className = 'excluir-aba';
+    excluir.onclick = excluirCurso;
+    botoes.push(excluir);
+  }
+
+  $('#abas').replaceChildren(...botoes);
   preencherPerfil();
 }
 
@@ -439,12 +450,17 @@ $('#abrir-perfil').onclick = () => {
   $('#modal-perfil').showModal();
 };
 
-$('#excluir-curso').onclick = () => {
-  $('#modal-perfil').close();
+// Exclui o curso aberto, depois de confirmar
+function excluirCurso() {
   const curso = cursos.find((c) => c.id === cursoAtual);
   confirmar('Excluir curso?',
-    `O curso "${curso.nome}" será excluído. Se ele ainda tiver disciplinas, exclua as disciplinas antes.`,
+    `O curso "${curso.nome}" será excluído com as disciplinas, estudos, provas e faltas dele. Não dá para desfazer.`,
     () => executar(() => api(`cursos/${curso.id}`, 'DELETE'), carregarCursos, carregarCurso));
+}
+
+$('#excluir-curso').onclick = () => {
+  $('#modal-perfil').close();
+  excluirCurso();
 };
 
 $('#excluir-usuario').onclick = () => {
