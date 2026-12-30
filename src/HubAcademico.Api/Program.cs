@@ -8,14 +8,31 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// O banco é um arquivo no computador
+var banco = Path.Combine(Pastas.Dados(), "aphrimorar.db");
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+    o.UseSqlite($"Data Source={banco};Foreign Keys=True"));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Relogio>();
 builder.Services.AddScoped<PainelService>();
 
 var app = builder.Build();
+
+// Cria o banco (se precisar) e faz a cópia de segurança
+using (var escopo = app.Services.CreateScope())
+{
+    var db = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
+    Banco.Preparar(db, Pastas.Dados());
+    Banco.Copiar(db, Pastas.Copias());
+}
+
+// Outra cópia quando o programa fecha
+app.Lifetime.ApplicationStopping.Register(() =>
+{
+    using var escopo = app.Services.CreateScope();
+    Banco.Copiar(escopo.ServiceProvider.GetRequiredService<AppDbContext>(), Pastas.Copias());
+});
 
 if (app.Environment.IsDevelopment())
 {
