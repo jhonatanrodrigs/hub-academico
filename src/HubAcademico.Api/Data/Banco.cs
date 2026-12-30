@@ -19,14 +19,12 @@ public static class Banco
         using (var script = typeof(Banco).Assembly.GetManifestResourceStream("schema.sql")!)
             db.Database.ExecuteSqlRaw(new StreamReader(script).ReadToEnd());
 
-        if (db.Usuarios.Any()) return;   // já tem dados: não mexe
+        if (db.Usuarios.IgnoreQueryFilters().Any()) return;   // já tem dados: não mexe
 
         var arquivo = Path.Combine(pasta, "importar.txt");
-        if (File.Exists(arquivo))
-            Importar(db, arquivo);
-        else
-            db.Cursos.Add(new Curso { Usuario = new Usuario { Nome = "Eu" }, Nome = "Meu curso" });
+        if (!File.Exists(arquivo)) return;   // instalação nova: a conta é criada na tela
 
+        Importar(db, arquivo);
         db.SaveChanges();   // grava tudo, ou nada
     }
 

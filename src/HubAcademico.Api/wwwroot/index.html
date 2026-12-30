@@ -8,7 +8,27 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="esperando">
+  <div id="entrar">
+    <div class="caixa-entrar">
+      <div class="marca">
+        <img src="icone.svg" alt="" width="52" height="52">
+        <h1>Aphrimorar</h1>
+      </div>
+      <h2>Entrar</h2>
+      <p class="erro" role="alert"></p>
+      <form id="form-entrar">
+        <label class="campo">Nome de usuário<input name="nome" maxlength="100" autocomplete="username" required></label>
+        <label class="campo">Senha<input name="senha" type="password" minlength="6" maxlength="100" autocomplete="current-password" required></label>
+        <label class="campo" hidden>Repita a senha<input name="confirmacao" type="password" minlength="6" maxlength="100" autocomplete="new-password" required disabled></label>
+        <label class="campo" hidden>Primeiro curso<input name="curso" maxlength="100" required disabled></label>
+        <button type="submit" id="botao-entrar">Entrar</button>
+      </form>
+      <p id="dica-entrar">Já usava o Aphrimorar? Digite seu nome e escolha uma senha (mínimo de 6 caracteres).</p>
+      <button type="button" id="trocar-modo">Criar uma conta</button>
+    </div>
+  </div>
+
   <aside id="menu">
     <a class="marca" href="#/inicio">
       <img src="icone.svg" alt="" width="40" height="40">
@@ -31,11 +51,10 @@
         <p id="curso-info"></p>
       </div>
       <div id="barra-usuario">
-        <select id="usuarios" aria-label="Usuário"></select>
-        <button type="button" id="novo-usuario" class="secundario">+ Usuário</button>
         <button type="button" id="abrir-perfil" class="secundario" title="Editar meu perfil e este curso">
           <span id="avatar" aria-hidden="true"></span>Meu perfil
         </button>
+        <button type="button" id="sair" class="secundario">Sair</button>
       </div>
     </header>
 
@@ -211,23 +230,8 @@
     </form>
     <p class="exclusoes">
       <button type="button" id="excluir-curso" class="link-perigo">Excluir este curso</button>
-      <button type="button" id="excluir-usuario" class="link-perigo">Excluir este usuário</button>
+      <button type="button" id="excluir-usuario" class="link-perigo">Excluir minha conta</button>
     </p>
-  </dialog>
-
-  <dialog id="modal-usuario">
-    <h2>Novo usuário</h2>
-    <p class="erro" role="alert"></p>
-    <form>
-      <label class="campo">Nome<input name="nome" maxlength="100" required></label>
-      <label class="campo">Primeiro curso<input name="curso" maxlength="100" required></label>
-      <label class="campo">Faculdade ou escola<input name="instituicao" maxlength="100"></label>
-      <label class="campo">Período<span class="com-sufixo"><input name="periodo" type="number" min="1" max="20" placeholder="1">º Período</span></label>
-      <div class="acoes">
-        <button type="button" class="secundario cancelar">Cancelar</button>
-        <button>Criar usuário</button>
-      </div>
-    </form>
   </dialog>
 
   <dialog id="modal-curso">
@@ -286,6 +290,7 @@
 
   <script src="historico.js"></script>
   <script src="estudos.js"></script>
+  <script src="conta.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
