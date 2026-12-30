@@ -4,6 +4,7 @@ public class Usuario
 {
     public int Id { get; set; }
     public string Nome { get; set; } = "";
+    public string? SenhaHash { get; set; }   // a senha nunca é guardada, só o "hash" dela
 }
 
 public class Curso
@@ -20,6 +21,7 @@ public class Disciplina
 {
     public int Id { get; set; }
     public int CursoId { get; set; }
+    public Curso? Curso { get; set; }
     public string Nome { get; set; } = "";
     public int CargaHoraria { get; set; }
     public string? ConcluidaEm { get; set; }
@@ -65,4 +67,3 @@ public class Certificado
     public string Nome { get; set; } = "";
     public int CargaHoraria { get; set; }
 }
-

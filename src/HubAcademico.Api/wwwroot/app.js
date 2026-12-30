@@ -17,6 +17,9 @@ async function api(caminho, metodo = 'GET', corpo) {
     headers: { 'Content-Type': 'application/json' },
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
+  // sem login mostra a tela de entrar; com login mostra o app
+  if (resposta.status === 401) mostrarLogin();
+  else document.body.classList.remove('esperando');
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
     throw new Error(erro.errors ? 'Confira os campos preenchidos.' : erro.title ?? `Erro ${resposta.status}`);
@@ -319,8 +322,6 @@ async function carregarUsuarios() {
   usuarios = await api('usuarios');
   if (!usuarios.some((u) => u.id === usuarioAtual)) usuarioAtual = usuarios[0].id;
   localStorage.setItem('usuario', usuarioAtual);
-  $('#usuarios').replaceChildren(...usuarios.map((u) => new Option(u.nome, u.id)));
-  $('#usuarios').value = usuarioAtual;
 }
 
 // Os cursos do usuário, as abas e o perfil
@@ -356,8 +357,27 @@ function desenharAbas() {
   const novo = document.createElement('button');
   novo.textContent = '+ Curso';
   novo.onclick = () => abrirModal('#modal-curso');
-  $('#abas').replaceChildren(...botoes, novo);
+  botoes.push(novo);
+
+  // só dá para excluir se sobrar outro curso
+  if (cursos.length > 1) {
+    const excluir = document.createElement('button');
+    excluir.textContent = 'Excluir curso';
+    excluir.className = 'excluir-aba';
+    excluir.onclick = excluirCurso;
+    botoes.push(excluir);
+  }
+
+  $('#abas').replaceChildren(...botoes);
   preencherPerfil();
+}
+
+// O banco guarda "1º Período", mas no campo aparece só o 1
+function numeroDoPeriodo(texto) {
+  return parseInt(texto, 10) || '';
+}
+function textoDoPeriodo(numero) {
+  return numero ? `${numero}º Período` : '';
 }
 
 function preencherPerfil() {
@@ -367,7 +387,7 @@ function preencherPerfil() {
   campos.nomeAluno.value = nome;
   campos.curso.value = curso.nome;
   campos.instituicao.value = curso.instituicao ?? '';
-  campos.periodo.value = curso.periodo ?? '';
+  campos.periodo.value = numeroDoPeriodo(curso.periodo);
   $('#curso-info').textContent =
     [nome, curso.nome, curso.instituicao, curso.periodo].filter(Boolean).join(' · ');
   $('#avatar').textContent = nome.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase();
@@ -386,14 +406,6 @@ function escolherCurso(id) {
   desenharAbas();
   executar(carregarCurso);
 }
-
-$('#usuarios').onchange = (evento) => {
-  usuarioAtual = Number(evento.target.value);
-  localStorage.setItem('usuario', usuarioAtual);
-  limparTela();
-  executar(carregarDoUsuario);
-};
-
 // ---------- formulários ----------
 
 function dadosDe(form) {
@@ -431,12 +443,17 @@ $('#abrir-perfil').onclick = () => {
   $('#modal-perfil').showModal();
 };
 
-$('#excluir-curso').onclick = () => {
-  $('#modal-perfil').close();
+// Exclui o curso aberto, depois de confirmar
+function excluirCurso() {
   const curso = cursos.find((c) => c.id === cursoAtual);
   confirmar('Excluir curso?',
-    `O curso "${curso.nome}" será excluído. Se ele ainda tiver disciplinas, exclua as disciplinas antes.`,
+    `O curso "${curso.nome}" será excluído com as disciplinas, estudos, provas e faltas dele. Não dá para desfazer.`,
     () => executar(() => api(`cursos/${curso.id}`, 'DELETE'), carregarCursos, carregarCurso));
+}
+
+$('#excluir-curso').onclick = () => {
+  $('#modal-perfil').close();
+  excluirCurso();
 };
 
 $('#excluir-usuario').onclick = () => {
@@ -490,23 +507,15 @@ aoCadastrar('#modal-novo-certificado', 'certificados', carregarCertificados, () 
 aoSalvarModal('#modal-perfil', async (dados) => {
   await api(`usuarios/${usuarioAtual}`, 'PUT', { nome: dados.nomeAluno });
   await api(`cursos/${cursoAtual}`, 'PUT',
-    { nome: dados.curso, instituicao: dados.instituicao, periodo: dados.periodo });
+    { nome: dados.curso, instituicao: dados.instituicao, periodo: textoDoPeriodo(dados.periodo) });
 }, carregarUsuarios, carregarCursos);
 
 document.querySelectorAll('dialog .cancelar').forEach((botao) => {
   botao.onclick = () => botao.closest('dialog').close();
 });
 
-$('#novo-usuario').onclick = () => abrirModal('#modal-usuario');
-aoSalvarModal('#modal-usuario', async (dados) => {
-  const criado = await api('usuarios', 'POST', dados);
-  usuarioAtual = criado.id;
-  localStorage.setItem('usuario', criado.id);
-  limparTela();
-  await carregarTudo();
-});
-
 aoSalvarModal('#modal-curso', async (dados) => {
+  dados.periodo = textoDoPeriodo(dados.periodo);
   const criado = await api('cursos', 'POST', { ...dados, usuarioId: usuarioAtual });
   localStorage.setItem(`curso-${usuarioAtual}`, criado.id);
   limparTela();

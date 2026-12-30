@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Aphrimorar</AssemblyName>
+    <ApplicationIcon>aphrimorar.ico</ApplicationIcon>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.*" />
+    <ProjectReference Include="..\HubAcademico.Api\HubAcademico.Api.csproj" />
+  </ItemGroup>
+
+  <!-- As telas (HTML, CSS e JS) vão dentro do programa -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\HubAcademico.Api\wwwroot\*" LogicalName="wwwroot.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
