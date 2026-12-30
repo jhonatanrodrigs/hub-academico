@@ -43,4 +43,29 @@ jobs:
             echo "::notice::Merge sem release/ ou hotfix/: nenhuma versão criada."
           fi
 
-  
+  # Gera o programa do Windows. Em PR só confere se compila; na versão nova, anexa o .zip
+  programa:
+    needs: [testar, versionar]
+    # "versionar" é pulado em PR, por isso a condição abaixo
+    if: ${{ !cancelled() && needs.testar.result == 'success' && needs.versionar.result != 'failure' }}
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/Aphrimorar.Desktop -c Release -r win-x64 --self-contained -o publicado
+      - name: Anexar o programa na versão
+        if: needs.versionar.outputs.versao != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ needs.versionar.outputs.versao }}
+        run: |
+          $zip = "Aphrimorar-$env:VERSAO-win-x64.zip"
+          Compress-Archive -Path publicado\* -DestinationPath $zip
+          gh release upload "v$env:VERSAO" $zip
