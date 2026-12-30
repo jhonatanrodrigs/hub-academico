@@ -1,5 +1,6 @@
 using HubAcademico.Api.Data;
 using HubAcademico.Api.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,19 @@ builder.Services.AddSwaggerGen();
 var banco = Path.Combine(Pastas.Dados(), "aphrimorar.db");
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlite($"Data Source={banco};Foreign Keys=True"));
+
+// Login com cookie
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "aphrimorar";
+        o.Cookie.SameSite = SameSiteMode.Strict;   // outros sites não usam o cookie
+        // sem login, a API responde 401 (e a tela mostra o "Entrar")
+        o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<UsuarioAtual>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Relogio>();
@@ -46,6 +60,8 @@ app.UseStaticFiles(new StaticFileOptions
     // o navegador confere se há versão nova antes de usar a guardada
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
 });
-app.MapControllers();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers().RequireAuthorization();   // toda rota pede login
 
 app.Run();

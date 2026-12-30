@@ -17,6 +17,9 @@ async function api(caminho, metodo = 'GET', corpo) {
     headers: { 'Content-Type': 'application/json' },
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
+  // sem login mostra a tela de entrar; com login mostra o app
+  if (resposta.status === 401) mostrarLogin();
+  else document.body.classList.remove('esperando');
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
     throw new Error(erro.errors ? 'Confira os campos preenchidos.' : erro.title ?? `Erro ${resposta.status}`);
@@ -319,8 +322,6 @@ async function carregarUsuarios() {
   usuarios = await api('usuarios');
   if (!usuarios.some((u) => u.id === usuarioAtual)) usuarioAtual = usuarios[0].id;
   localStorage.setItem('usuario', usuarioAtual);
-  $('#usuarios').replaceChildren(...usuarios.map((u) => new Option(u.nome, u.id)));
-  $('#usuarios').value = usuarioAtual;
 }
 
 // Os cursos do usuário, as abas e o perfil
@@ -405,14 +406,6 @@ function escolherCurso(id) {
   desenharAbas();
   executar(carregarCurso);
 }
-
-$('#usuarios').onchange = (evento) => {
-  usuarioAtual = Number(evento.target.value);
-  localStorage.setItem('usuario', usuarioAtual);
-  limparTela();
-  executar(carregarDoUsuario);
-};
-
 // ---------- formulários ----------
 
 function dadosDe(form) {
@@ -519,16 +512,6 @@ aoSalvarModal('#modal-perfil', async (dados) => {
 
 document.querySelectorAll('dialog .cancelar').forEach((botao) => {
   botao.onclick = () => botao.closest('dialog').close();
-});
-
-$('#novo-usuario').onclick = () => abrirModal('#modal-usuario');
-aoSalvarModal('#modal-usuario', async (dados) => {
-  dados.periodo = textoDoPeriodo(dados.periodo);
-  const criado = await api('usuarios', 'POST', dados);
-  usuarioAtual = criado.id;
-  localStorage.setItem('usuario', criado.id);
-  limparTela();
-  await carregarTudo();
 });
 
 aoSalvarModal('#modal-curso', async (dados) => {

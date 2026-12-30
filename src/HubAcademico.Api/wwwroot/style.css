@@ -183,3 +183,16 @@ footer { margin-top: auto; padding: 1rem; text-align: center; font-size: .8rem; 
   #topo, #abas, #resumo, main { padding-inline: .75rem; }
   #resumo { gap: .5rem; }
 }
+/* ---------- Tela de entrar ---------- */
+#entrar { display: none; }
+body.esperando #menu, body.esperando #conteudo,
+body.deslogado #menu, body.deslogado #conteudo, body.deslogado #aviso { display: none !important; }
+body.deslogado { display: block; background: var(--verde-950); }
+body.deslogado #entrar { display: grid; place-items: center; min-height: 100vh; padding: 1rem; }
+.caixa-entrar { width: min(100%, 23rem); padding: 1.75rem; background: var(--superficie); border-radius: 14px; border-bottom: 4px solid var(--vermelho-600); }
+.caixa-entrar .marca { justify-content: center; margin-bottom: 1.25rem; }
+.caixa-entrar h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+.caixa-entrar .erro { color: var(--vermelho-600); margin-bottom: .7rem; font-size: .85rem; }
+.caixa-entrar .erro:empty { display: none; }
+#dica-entrar { margin-top: .8rem; font-size: .8rem; color: var(--texto-suave); }
+#trocar-modo { width: 100%; margin-top: 1rem; background: none; border: 0; color: var(--verde-800); text-decoration: underline; }
