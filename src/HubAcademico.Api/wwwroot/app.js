@@ -360,6 +360,14 @@ function desenharAbas() {
   preencherPerfil();
 }
 
+// O banco guarda "1º Período", mas no campo aparece só o 1
+function numeroDoPeriodo(texto) {
+  return parseInt(texto, 10) || '';
+}
+function textoDoPeriodo(numero) {
+  return numero ? `${numero}º Período` : '';
+}
+
 function preencherPerfil() {
   const nome = usuarios.find((u) => u.id === usuarioAtual).nome;
   const curso = cursos.find((c) => c.id === cursoAtual);
@@ -367,7 +375,7 @@ function preencherPerfil() {
   campos.nomeAluno.value = nome;
   campos.curso.value = curso.nome;
   campos.instituicao.value = curso.instituicao ?? '';
-  campos.periodo.value = curso.periodo ?? '';
+  campos.periodo.value = numeroDoPeriodo(curso.periodo);
   $('#curso-info').textContent =
     [nome, curso.nome, curso.instituicao, curso.periodo].filter(Boolean).join(' · ');
   $('#avatar').textContent = nome.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase();
@@ -490,7 +498,7 @@ aoCadastrar('#modal-novo-certificado', 'certificados', carregarCertificados, () 
 aoSalvarModal('#modal-perfil', async (dados) => {
   await api(`usuarios/${usuarioAtual}`, 'PUT', { nome: dados.nomeAluno });
   await api(`cursos/${cursoAtual}`, 'PUT',
-    { nome: dados.curso, instituicao: dados.instituicao, periodo: dados.periodo });
+    { nome: dados.curso, instituicao: dados.instituicao, periodo: textoDoPeriodo(dados.periodo) });
 }, carregarUsuarios, carregarCursos);
 
 document.querySelectorAll('dialog .cancelar').forEach((botao) => {
@@ -499,6 +507,7 @@ document.querySelectorAll('dialog .cancelar').forEach((botao) => {
 
 $('#novo-usuario').onclick = () => abrirModal('#modal-usuario');
 aoSalvarModal('#modal-usuario', async (dados) => {
+  dados.periodo = textoDoPeriodo(dados.periodo);
   const criado = await api('usuarios', 'POST', dados);
   usuarioAtual = criado.id;
   localStorage.setItem('usuario', criado.id);
@@ -507,6 +516,7 @@ aoSalvarModal('#modal-usuario', async (dados) => {
 });
 
 aoSalvarModal('#modal-curso', async (dados) => {
+  dados.periodo = textoDoPeriodo(dados.periodo);
   const criado = await api('cursos', 'POST', { ...dados, usuarioId: usuarioAtual });
   localStorage.setItem(`curso-${usuarioAtual}`, criado.id);
   limparTela();

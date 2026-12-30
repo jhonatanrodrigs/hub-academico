@@ -37,6 +37,8 @@ button.link-perigo, button.link-perigo:hover { background: none; border: 0; colo
 form { display: flex; flex-direction: column; gap: .7rem; }
 .campo { display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; font-weight: 500; color: var(--texto-suave); }
 .campo input, .campo select { width: 100%; min-width: 0; font-size: .95rem; font-weight: 400; color: var(--texto); }
+.com-sufixo { display: flex; align-items: center; gap: .5rem; }
+.campo .com-sufixo input { width: 5rem; }
 
 /* ---------- Menu lateral ---------- */
 #menu { background: var(--verde-950); color: #fff; padding: .75rem; }
