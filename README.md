@@ -6,6 +6,8 @@ Programa para organizar a vida acadêmica: disciplinas, estudos da semana, prova
 
 ![Tela inicial do Aphrimorar](docs/tela.png)
 
+![Tela de entrar do Aphrimorar](docs/login.png)
+
 ## Funcionalidades
 
 - **Login** com nome de usuário e senha: cada pessoa vê apenas os próprios dados
