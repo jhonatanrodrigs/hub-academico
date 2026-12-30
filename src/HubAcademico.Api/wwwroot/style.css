@@ -65,6 +65,8 @@ form { display: flex; flex-direction: column; gap: .7rem; }
 #abas button { background: var(--superficie); border-color: var(--borda); color: var(--texto-suave); border-radius: 999px; font-size: .85rem; padding: .35rem .9rem; }
 #abas button:hover { background: var(--verde-100); }
 #abas button.ativa { background: var(--verde-600); border-color: var(--verde-600); color: #fff; }
+#abas button.excluir-aba { margin-left: auto; background: none; border-color: transparent; color: var(--vermelho-600); }
+#abas button.excluir-aba:hover { background: #c4232b14; }
 
 /* ---------- Resumo ---------- */
 #resumo { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1rem 1.5rem 0; }
